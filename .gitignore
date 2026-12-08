@@ -1,0 +1,71 @@
+
+# ==========================================
+# PYTHON
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# ==========================================
+# SECRETS AND ENVIRONMENT
+# ==========================================
+
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# PYTHON TOOLING / TEST CACHES
+# ==========================================
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+
+# ==========================================
+# EDITORS AND OPERATING SYSTEM
+# ==========================================
+
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# ==========================================
+# LOCAL DEVELOPMENT UTILITIES
+# ==========================================
+
+/create_docs.py
+
+# Locally installed Ponytail skill
+/.agents/skills/ponytail/
+
+# ==========================================
+# ASSIGNMENT SOURCE
+# Keep locally; do not publish the original brief
+# unless redistribution is permitted.
+# ==========================================
+
+/ASSIGNMENT.txt
+
+# ==========================================
+# IMPORTANT:
+# Do NOT ignore artifacts/.
+# Final conversation transcripts and tool logs
+# are required submission evidence.
+# ==========================================
+

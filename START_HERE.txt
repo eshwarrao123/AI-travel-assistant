@@ -1,0 +1,73 @@
+AI intern assignment: starter tools
+
+Read ASSIGNMENT.txt first. The LLM integration and agent loop are your work.
+
+The starter uses the Python standard library only and was checked with Python
+3.14.7. It is written using Python 3.11-compatible syntax and APIs; other
+interpreter versions have not been executed as part of preparing this pack.
+
+From this folder, run:
+  python3 example_usage.py
+
+There are no dependencies to install for this demonstration. Any dependencies
+needed by your assistant should be documented in your submission.
+
+Tools and inputs
+
+1. search_availability(destination, check_in, check_out, adults)
+   Inputs: destination string; YYYY-MM-DD check-in/check-out strings; adult count
+   as an integer from 1 to 4. Returns results containing hotel_id, rate_id, name,
+   destination, nightly_rate_inr, and max_adults. Unknown destinations return an
+   empty results list. Destination matching ignores case and surrounding spaces.
+
+2. calculate_quote(hotel_id, rate_id, check_in, check_out, adults)
+   Use IDs from search results and the same stay details. Returns room subtotal,
+   tax, booking fee, and total. Taxes and fees are fictional exercise values.
+   This function rechecks availability and capacity.
+
+3. get_cancellation_policy(hotel_id, rate_id, check_in)
+   Use IDs from search results. Returns the cancellation terms and any deadline
+   with an explicit UTC offset. A null deadline denotes a non-refundable rate.
+
+All tools return JSON-serializable dictionaries. The model-facing tool schemas,
+dispatch loop, error conversion, and conversation handling are for you to build.
+TOOL_FUNCTIONS is an optional mapping from tool names to callables.
+
+Scope and assumptions
+
+- All hotels, availability, prices, taxes, fees, and policies are fictional.
+- One room, adults only, INR currency, and stays during 10-31 January 2027.
+  Check-out can be as late as 1 February 2027. Check-out nights are not charged.
+- This is a fixed fixture: it does not compare dates to the computer's clock.
+- A stated nightly budget means the room price before taxes and fees. Explain
+  this assumption and show the full quote separately.
+- The assistant should get prices and policies through tools, not by opening
+  hotels.json directly. You may inspect the files to understand the fixture.
+- Do not alter fixture prices, policies, or availability to make examples pass.
+- A port to another language is allowed if it preserves tool behavior.
+
+Errors and failure simulation
+
+ToolError exposes .code and .message. Convert these into a useful tool response
+and handle them in the assistant. Distinguish an empty search from a failed tool.
+
+To simulate a persistent timeout in any one tool, set TRAVEL_MOCK_FAIL_TOOL to
+search_availability, calculate_quote, or get_cancellation_policy before running
+your app. For example, with a POSIX shell and an app entry point named app.py:
+
+  TRAVEL_MOCK_FAIL_TOOL=calculate_quote python3 app.py
+
+The selected tool fails on every invocation until the variable is unset. A
+bounded retry is acceptable; endless retries or invented results are not.
+
+Useful fixture checks
+
+- Goa, 12-14 January 2027, two adults: three search results.
+- Palm Grove Stay: two-night quote INR 10,280 including tax and fee.
+  Free cancellation deadline: 9 January 2027 at 18:00 Asia/Kolkata.
+- Old Quarter Rooms: two-night quote INR 8,712; non-refundable.
+- Goa, same dates, nightly budget INR 3,000: no option within budget.
+- Palm Grove Stay is unavailable for nights of 16 and 17 January 2027.
+- Four adults cannot fit in any room in the fixture.
+
+AI coding tools are allowed. Include their use in your submission notes.
