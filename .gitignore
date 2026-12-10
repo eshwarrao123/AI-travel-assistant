@@ -69,3 +69,23 @@ Thumbs.db
 # are required submission evidence.
 # ==========================================
 
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local development utilities
+/create_docs.py
+/.agents/skills/ponytail/
+
+# Original assignment brief
+/ASSIGNMENT.txt
+
+# Internal development review reports
+/PHASE*_REVIEW.md
+/PHASE*_FIX_REPORT.md
+/PHASE1_8_FINAL_REVIEW.md
+
+# Preliminary demonstration logs
+/artifacts/tool_logs/phase1-demo-*.jsonl
+/artifacts/tool_logs/phase1-demo-scenario1.jsonl
