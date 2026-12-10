@@ -16,6 +16,7 @@ class ToolCall:
     call_id: str
     name: str
     arguments: dict[str, Any]
+    original_call_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -29,27 +30,33 @@ class ToolResult:
     error_code: str | None = None
     error_message: str | None = None
     attempts: int = 1
+    original_call_id: str | None = None
 
     def to_payload(self) -> dict[str, Any]:
         """Return a JSON-serializable payload suitable for sending back to an LLM."""
+        payload: dict[str, Any]
         if self.ok:
-            return {
+            payload = {
                 "call_id": self.call_id,
                 "tool_name": self.tool_name,
                 "ok": True,
                 "attempts": self.attempts,
                 "data": self.data,
             }
-        return {
-            "call_id": self.call_id,
-            "tool_name": self.tool_name,
-            "ok": False,
-            "attempts": self.attempts,
-            "error": {
-                "code": self.error_code,
-                "message": self.error_message,
-            },
-        }
+        else:
+            payload = {
+                "call_id": self.call_id,
+                "tool_name": self.tool_name,
+                "ok": False,
+                "attempts": self.attempts,
+                "error": {
+                    "code": self.error_code,
+                    "message": self.error_message,
+                },
+            }
+        if self.original_call_id is not None:
+            payload["original_call_id"] = self.original_call_id
+        return payload
 
 
 @dataclass(frozen=True)

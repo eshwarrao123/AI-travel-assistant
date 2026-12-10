@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from travel_assistant.llm_client import ChatMessage, LLMClient, ToolCall, ToolResult
 from travel_assistant.session import HotelVerificationRecord, SessionState
@@ -59,24 +59,20 @@ class TravelAgent:
         self.tool_executor = tool_executor
         self.config = config or AgentConfig()
 
-    @staticmethod
     def _normalize_tool_calls(
-        tool_calls: list[ToolCall], round_index: int
+        self, tool_calls: list[ToolCall]
     ) -> list[ToolCall]:
-        """Ensure every tool call has a non-empty unique call_id within the batch."""
+        """Assign session-unique internal call_ids while retaining original provider IDs."""
         normalized: list[ToolCall] = []
-        seen_ids: set[str] = set()
-        for idx, tc in enumerate(tool_calls, start=1):
-            raw_id = tc.call_id.strip() if isinstance(tc.call_id, str) else ""
-            candidate_id = raw_id or f"call-{round_index}-{idx}"
-            if candidate_id in seen_ids:
-                suffix = idx
-                while f"{candidate_id}__{suffix}" in seen_ids:
-                    suffix += 1
-                candidate_id = f"{candidate_id}__{suffix}"
-            seen_ids.add(candidate_id)
+        for tc in tool_calls:
+            internal_id, original_id = self.session.register_tool_call_id(tc.call_id)
             normalized.append(
-                ToolCall(call_id=candidate_id, name=tc.name, arguments=tc.arguments)
+                ToolCall(
+                    call_id=internal_id,
+                    name=tc.name,
+                    arguments=tc.arguments,
+                    original_call_id=original_id,
+                )
             )
         return normalized
 
@@ -105,9 +101,7 @@ class TravelAgent:
                     hit_execution_limit=False,
                 )
 
-            normalized_calls = self._normalize_tool_calls(
-                list(assistant_response.tool_calls), round_index
-            )
+            normalized_calls = self._normalize_tool_calls(list(assistant_response.tool_calls))
             self.session.messages.append(
                 ChatMessage(
                     role="assistant",
@@ -130,6 +124,7 @@ class TravelAgent:
                             "for this turn was reached."
                         ),
                         attempts=0,
+                        original_call_id=tool_call.original_call_id,
                     )
                     self.session.messages.append(
                         ChatMessage(
@@ -140,10 +135,13 @@ class TravelAgent:
                     )
                     continue
 
-                result = self.tool_executor.execute(
-                    tool_name=tool_call.name,
-                    model_arguments=tool_call.arguments,
-                    call_id=tool_call.call_id,
+                result = replace(
+                    self.tool_executor.execute(
+                        tool_name=tool_call.name,
+                        model_arguments=tool_call.arguments,
+                        call_id=tool_call.call_id,
+                    ),
+                    original_call_id=tool_call.original_call_id,
                 )
                 calls_executed += 1
                 turn_tool_results.append(result)

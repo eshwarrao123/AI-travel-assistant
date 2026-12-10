@@ -145,6 +145,35 @@ class SessionState:
         self.active_search_id: str | None = None
         self.candidates: dict[tuple[str, str], HotelVerificationRecord] = {}
         self.last_budget_filter: BudgetFilterResult | None = None
+        self.tool_call_id_map: dict[str, str | None] = {}
+        self._call_seq: int = 0
+
+    def register_tool_call_id(self, provider_call_id: Any) -> tuple[str, str | None]:
+        """Assign a session-unique internal call_id and retain original provider ID mapping."""
+        original_id = (
+            provider_call_id.strip()
+            if isinstance(provider_call_id, str) and provider_call_id.strip()
+            else None
+        )
+        if original_id is not None and original_id not in self.tool_call_id_map:
+            internal_id = original_id
+        elif original_id is None:
+            self._call_seq += 1
+            while f"call-{self._call_seq}" in self.tool_call_id_map:
+                self._call_seq += 1
+            internal_id = f"call-{self._call_seq}"
+        else:
+            self._call_seq += 1
+            while f"{original_id}__dup{self._call_seq}" in self.tool_call_id_map:
+                self._call_seq += 1
+            internal_id = f"{original_id}__dup{self._call_seq}"
+
+        self.tool_call_id_map[internal_id] = original_id
+        return internal_id, original_id
+
+    def get_original_call_id(self, internal_call_id: str) -> str | None:
+        """Look up the original provider-supplied ID (or None) for an internal call_id."""
+        return self.tool_call_id_map.get(internal_call_id)
 
     @property
     def active_search(self) -> SearchRecord | None:

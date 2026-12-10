@@ -8,7 +8,9 @@ Live LLM provider integration and interactive chat will be wired in Phase 2.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
 from travel_assistant.agent import TravelAgent
 from travel_assistant.llm_client import AssistantResponse, FakeLLMClient, ToolCall
@@ -18,12 +20,22 @@ from travel_assistant.session import SessionState
 from travel_assistant.tool_executor import ToolExecutor
 
 
-def build_phase1_demo_agent(log_dir: Path | None = None) -> TravelAgent:
+def build_phase1_demo_agent(
+    log_dir: Path | None = None,
+    log_file: Path | None = None,
+    session_id: str | None = None,
+    overwrite_log: bool = False,
+) -> TravelAgent:
     """Construct a deterministic Phase 1 demonstration agent using FakeLLMClient."""
-    session = SessionState(session_id="phase1-demo-scenario1")
+    if session_id is None:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        session_id = f"phase1-demo-scenario1-{stamp}-{uuid4().hex[:6]}"
+    session = SessionState(session_id=session_id)
     logger = ToolExecutionLogger(
         session_id=session.session_id,
-        log_dir=log_dir or Path("artifacts/tool_logs"),
+        log_dir=None if log_file is not None else (log_dir or Path("artifacts/tool_logs")),
+        log_file=log_file,
+        overwrite=overwrite_log,
     )
     executor = ToolExecutor(session=session, logger=logger)
 
@@ -111,6 +123,17 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Run the scripted Phase 1 Scenario 1 demonstration with FakeLLMClient.",
     )
+    parser.add_argument(
+        "--log-file",
+        type=Path,
+        default=None,
+        help="Optional explicit JSONL output path (defaults to a unique per-run file in artifacts/tool_logs/).",
+    )
+    parser.add_argument(
+        "--overwrite-log",
+        action="store_true",
+        help="Explicitly overwrite --log-file instead of appending (ignored when using unique per-run filenames).",
+    )
     args = parser.parse_args(argv)
 
     if not args.demo:
@@ -122,7 +145,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    agent = build_phase1_demo_agent()
+    agent = build_phase1_demo_agent(
+        log_file=args.log_file,
+        overwrite_log=args.overwrite_log,
+    )
     result = agent.run_turn(
         "Find a hotel in Goa for two adults from 12-14 January 2027, under INR 6,000 per night. "
         "Tell me the total price and whether I can cancel."

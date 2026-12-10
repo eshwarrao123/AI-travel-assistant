@@ -35,9 +35,12 @@ class ToolExecutionLogger:
         session_id: str,
         log_dir: str | Path | None = None,
         log_file: str | Path | None = None,
+        overwrite: bool = False,
     ) -> None:
         self.session_id = session_id
         self.records: list[dict[str, Any]] = []
+        self.overwrite = overwrite
+        self._initialized_file = False
         if log_file is not None:
             self.log_path: Path | None = Path(log_file)
         elif log_dir is not None:
@@ -87,6 +90,8 @@ class ToolExecutionLogger:
         self.records.append(record)
         if self.log_path is not None:
             self.log_path.parent.mkdir(parents=True, exist_ok=True)
-            with self.log_path.open("a", encoding="utf-8") as handle:
+            file_mode = "w" if self.overwrite and not self._initialized_file else "a"
+            with self.log_path.open(file_mode, encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            self._initialized_file = True
         return record

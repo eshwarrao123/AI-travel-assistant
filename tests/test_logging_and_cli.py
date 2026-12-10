@@ -91,6 +91,47 @@ class TestLoggingAndCLI(unittest.TestCase):
             log_lines = agent.tool_executor.logger.log_path.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(log_lines), 5)
 
+    def test_repeated_demo_runs_create_distinct_jsonl_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            agent1 = app.build_phase1_demo_agent(log_dir=tmp_path)
+            agent2 = app.build_phase1_demo_agent(log_dir=tmp_path)
+
+            agent1.run_turn("Demo run 1")
+            agent2.run_turn("Demo run 2")
+
+            path1 = agent1.tool_executor.logger.log_path
+            path2 = agent2.tool_executor.logger.log_path
+            assert path1 is not None and path2 is not None
+            self.assertNotEqual(path1, path2)
+            self.assertTrue(path1.exists() and path2.exists())
+
+            lines1 = [json.loads(line) for line in path1.read_text(encoding="utf-8").splitlines()]
+            lines2 = [json.loads(line) for line in path2.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(lines1), 5)
+            self.assertEqual(len(lines2), 5)
+            self.assertNotEqual(lines1[0]["session_id"], lines2[0]["session_id"])
+
+    def test_explicit_log_file_preserves_by_default_and_supports_explicit_overwrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            scenario_file = Path(tmp_dir) / "scenario1.jsonl"
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc1 = app.main(["--demo", "--log-file", str(scenario_file)])
+                rc2 = app.main(["--demo", "--log-file", str(scenario_file)])
+            self.assertEqual(rc1, 0)
+            self.assertEqual(rc2, 0)
+            lines_appended = scenario_file.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines_appended), 10)
+
+            with redirect_stdout(buf):
+                rc3 = app.main(["--demo", "--log-file", str(scenario_file), "--overwrite-log"])
+            self.assertEqual(rc3, 0)
+            lines_overwritten = [
+                json.loads(line) for line in scenario_file.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(len(lines_overwritten), 5)
+
 
 if __name__ == "__main__":
     unittest.main()

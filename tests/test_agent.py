@@ -509,6 +509,138 @@ class TestTravelAgent(unittest.TestCase):
         self.assertEqual(len(llm.recorded_requests), 1)
         self.assertEqual(len(res.tool_results), 1)
 
+    def test_session_unique_call_ids_and_provider_id_mapping_across_turns(self) -> None:
+        agent, session, _logger, _llm = self._build_agent(
+            script=[
+                # Turn 1, round 1: missing ID + valid unique ID + duplicate within batch
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="",
+                            name="search_availability",
+                            arguments={
+                                "destination": "Goa",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="prov_valid_1",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="prov_valid_1",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                    ]
+                ),
+                # Turn 1, round 2: another call before stopping
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="prov_valid_2",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        )
+                    ]
+                ),
+                AssistantResponse(text="Turn 1 done."),
+                # Turn 2: missing ID and duplicate ID from Turn 1
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                        ToolCall(
+                            call_id="prov_valid_1",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        ),
+                    ]
+                ),
+                AssistantResponse(text="Turn 2 done."),
+            ]
+        )
+
+        r1 = agent.run_turn("Check Goa hotels and quotes.")
+        r2 = agent.run_turn("Check policy and requote.")
+        self.assertEqual(r1.rounds_used, 3)
+        self.assertEqual(r2.rounds_used, 2)
+        _assert_valid_tool_pairing(self, session.messages)
+
+        all_assistant_calls = [
+            tc
+            for msg in session.messages
+            if msg.role == "assistant" and msg.tool_calls
+            for tc in msg.tool_calls
+        ]
+        all_internal_ids = [tc.call_id for tc in all_assistant_calls]
+        # Every internal ID is unique across the entire multi-turn session
+        self.assertEqual(len(all_internal_ids), 6)
+        self.assertEqual(len(set(all_internal_ids)), 6)
+
+        # Missing IDs in Turn 1 vs Turn 2 got distinct IDs and original_call_id=None
+        self.assertNotEqual(all_assistant_calls[0].call_id, all_assistant_calls[4].call_id)
+        self.assertIsNone(all_assistant_calls[0].original_call_id)
+        self.assertIsNone(all_assistant_calls[4].original_call_id)
+        self.assertIsNone(session.get_original_call_id(all_assistant_calls[0].call_id))
+
+        # Valid unique provider IDs preserved verbatim
+        self.assertEqual(all_assistant_calls[1].call_id, "prov_valid_1")
+        self.assertEqual(all_assistant_calls[1].original_call_id, "prov_valid_1")
+        self.assertEqual(all_assistant_calls[3].call_id, "prov_valid_2")
+        self.assertEqual(all_assistant_calls[3].original_call_id, "prov_valid_2")
+
+        # Duplicate provider IDs within batch (idx 2) and across turns (idx 5) retain original ID
+        self.assertNotEqual(all_assistant_calls[2].call_id, "prov_valid_1")
+        self.assertEqual(all_assistant_calls[2].original_call_id, "prov_valid_1")
+        self.assertNotEqual(all_assistant_calls[5].call_id, "prov_valid_1")
+        self.assertEqual(all_assistant_calls[5].original_call_id, "prov_valid_1")
+        self.assertEqual(session.get_original_call_id(all_assistant_calls[2].call_id), "prov_valid_1")
+
+        # Every ToolResult maps back accurately to its assistant ToolCall and result data
+        tool_results = [m.tool_result for m in session.messages if m.role == "tool"]
+        assert all(tr is not None for tr in tool_results)
+        for tc, tr in zip(all_assistant_calls, tool_results):
+            assert tr is not None
+            self.assertEqual(tr.call_id, tc.call_id)
+            self.assertEqual(tr.original_call_id, tc.original_call_id)
+            self.assertEqual(tr.tool_name, tc.name)
+        self.assertEqual(tool_results[1].data["hotel_id"], "GOA-101")
+        self.assertEqual(tool_results[2].data["timezone"], "Asia/Kolkata")
+        self.assertEqual(tool_results[3].data["hotel_id"], "GOA-103")
+
 
 if __name__ == "__main__":
     unittest.main()
