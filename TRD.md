@@ -59,11 +59,12 @@
 - `ToolError` exposes `.code` and `.message`, converted into structured error results (never exposing internal stack traces)
 - **Transient errors (`UPSTREAM_TIMEOUT`)**: maximum **2 attempts total** (1 initial attempt + 1 retry)
 - **Deterministic errors** (`INVALID_DESTINATION`, `INVALID_DATE`, `INVALID_STAY`, `OUTSIDE_FIXTURE`, `INVALID_GUESTS`, `UNKNOWN_HOTEL`, `UNKNOWN_RATE`, `NOT_AVAILABLE`, `UNKNOWN_TOOL`, `INVALID_ARGUMENTS`, `PROVENANCE_ERROR`, `BUDGET_INELIGIBLE`, `TOOL_CALL_LIMIT_REACHED`): **0 retries** (fail on first attempt)
-- Complete agent execution loop is bounded by a configurable `max_tool_rounds` / `max_tool_calls` limit; every `tool_call` in an assistant batch (including skipped calls when `max_tool_calls` is reached) receives a paired `role="tool"` result message in `session.messages`, and missing/duplicate `call_id`s are normalized cleanly
+- Complete agent execution loop is bounded by a configurable `max_tool_rounds` / `max_tool_calls` limit; every `tool_call` in an assistant batch (including skipped calls when `max_tool_calls` is reached) receives a paired `role="tool"` result message in `session.messages`, and missing/duplicate `call_id`s are assigned session-unique internal IDs via `SessionState.register_tool_call_id()` while preserving `original_call_id` metadata on `ToolCall`, `ToolResult`, and `session.tool_call_id_map`
 - Empty search results (`results: []`) and zero budget-qualified options are not errors
 
 ## Logging Requirements
-- JSON Lines (`.jsonl`) execution logs with configurable output directory/path
+- JSON Lines (`.jsonl`) execution logs with configurable output directory/path (`log_dir` / `log_file`) and safe default append mode (`overwrite=False`, with explicit opt-in `overwrite=True` when a single-run scenario file is intentionally regenerated)
+- `python app.py --demo` creates a unique timestamped+suffixed per-run log file under `artifacts/tool_logs/` by default (preventing cross-run mixing or overwriting), and supports `--log-file <path>` (plus optional `--overwrite-log`) for Phase 3 scenario capture
 - Each record logs: `session_id`, `tool_name`, `execution_mode` (`"tool_invocation"` or `"cache_reuse"`), optional `reused_search_id`, `model_arguments`, `tool_arguments`, `assistant_constraints`, `attempt` (`0` for cache reuse, `1..2` for invocations), `timestamp`, `status` (`"success"` or `"error"`), `result` (raw tool output before budget filtering) or `error` (`code` + `message`), and `duration_ms`
 - Never log API keys or credentials (secret-like keys redacted)
 

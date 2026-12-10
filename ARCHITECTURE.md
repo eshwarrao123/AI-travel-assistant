@@ -76,7 +76,7 @@ Tool invocation requested (tool_name, model_arguments)
 - **Budget filtering after search**: `max_nightly_budget_inr` is extracted from the model-facing request, never passed to `mock_tools.search_availability()`, and applied in Python against `nightly_rate_inr` after raw availability results return. An omitted budget on a search sets the active budget for that search to `None` (no stale budget inheritance).
 - **Budget-only updates**: When `search_availability` is called with the same `(destination, check_in, check_out, adults)` as the active search and only the budget changed (or via `SessionState.update_budget()`), matching raw availability results are reused without re-invoking `mock_tools.search_availability()`, the new budget filter is reapplied, and `execution_mode="cache_reuse"` is logged.
 - **Stay / destination / guest changes**: Changing `destination`, `check_in`, `check_out`, or `adults` creates a new search identity, invalidates stale search results, and triggers a fresh `mock_tools.search_availability()` call.
-- **Tool-call/result pairing**: `TravelAgent.run_turn()` normalizes missing/duplicate `call_id`s, passes a fresh defensive copy of tool schemas on every `generate()` call, and emits structured `TOOL_CALL_LIMIT_REACHED` `role="tool"` messages for any calls skipped mid-batch when `max_tool_calls` is reached so no orphaned `tool_call` IDs remain in `session.messages`.
+- **Tool-call/result pairing**: `TravelAgent.run_turn()` assigns session-unique internal `call_id`s via `SessionState.register_tool_call_id()` while preserving `original_call_id` metadata on `ToolCall`, `ToolResult`, and `session.tool_call_id_map`, passes a fresh defensive copy of tool schemas on every `generate()` call, and emits structured `TOOL_CALL_LIMIT_REACHED` `role="tool"` messages for any calls skipped mid-batch when `max_tool_calls` is reached so no orphaned `tool_call` IDs remain in `session.messages`.
 - **Session-scoped ID provenance**: Each successful `search_availability` call creates a `SearchRecord` storing `search_id`, `(destination, check_in, check_out, adults)`, returned `(hotel_id, rate_id)` pairs, and raw results. Subsequent `calculate_quote` and `get_cancellation_policy` calls must match a valid `SearchRecord` for the requested stay and an eligible `(hotel_id, rate_id)` pair.
 - **Verified results tracking**: Tracks raw availability, budget-qualified candidates, quotes, cancellation policies, and retrieval errors separately; only options with both quote and cancellation policy succeeding (and within budget if specified) are marked as verified recommendations.
 - **Conversation essentials**: `destination`, `check_in`, `check_out`, `adults`, `nightly_budget_inr` retained across turns in `SessionState`.
@@ -85,12 +85,12 @@ Tool invocation requested (tool_name, model_arguments)
 
 | Module | Responsibility |
 |--------|---------------|
-| `app.py` | Basic CLI integration entry point (no live LLM wired in Phase 1) |
+| `app.py` | Basic CLI integration entry point (no live LLM wired in Phase 1; `--demo` writes unique per-run logs or explicit `--log-file`) |
 | `travel_assistant/llm_client.py` | Provider-independent dataclasses (`ChatMessage`, `ToolCall`, `ToolResult`, `AssistantResponse`), `LLMClient` interface, and `FakeLLMClient` |
 | `travel_assistant/tool_schemas.py` | Model-facing JSON schemas for the 3 allowed tools only (including optional `max_nightly_budget_inr` on `search_availability`) |
 | `travel_assistant/validation.py` | Deterministic validation for destination, strict ISO dates, stay order, fixture range, integer adults (1–4, rejecting booleans), IDs, and budgets |
-| `travel_assistant/session.py` | In-memory `SessionState`, `SearchRecord` ID provenance, post-search budget filtering, and `VerifiedRecommendation` tracking |
+| `travel_assistant/session.py` | In-memory `SessionState`, `SearchRecord` ID provenance, session-unique `tool_call_id_map`, post-search budget filtering, and `HotelVerificationRecord` tracking |
 | `travel_assistant/tool_executor.py` | Controlled dispatcher for the 3 tools, argument separation, provenance checks, max-2-attempt retry on `UPSTREAM_TIMEOUT`, safe error conversion |
 | `travel_assistant/agent.py` | Bounded agent execution loop coordinating `SessionState`, `LLMClient`, and `ToolExecutor` |
 | `travel_assistant/output.py` | Grounded response formatter distinguishing available, budget-qualified, quoted, verified, and incomplete/failed items with `Asia/Kolkata` timestamps |
-| `travel_assistant/logging_config.py` | Configurable JSON Lines (`.jsonl`) logger preserving raw tool inputs/outputs without credentials |
+| `travel_assistant/logging_config.py` | Configurable JSON Lines (`.jsonl`) logger with safe default append and explicit `overwrite` option preserving raw tool inputs/outputs without credentials |

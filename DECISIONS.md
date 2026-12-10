@@ -72,10 +72,15 @@
 - **Reason**: Clean separation between provider interface, deterministic validation/execution, session state, and CLI entry without unnecessary abstractions.
 - **Status**: Confirmed & Implemented (Phase 1)
 
-### 15. Strict Tool-Call / Tool-Result Pairing on Execution Limits
-- **Decision**: `TravelAgent.run_turn()` normalizes missing or duplicate `call_id`s, passes a fresh copy of tool schemas per `generate()` call, and emits structured `TOOL_CALL_LIMIT_REACHED` `role="tool"` messages for any skipped tool calls when `max_tool_calls` is reached mid-batch.
-- **Reason**: Guarantees hosted LLM APIs (OpenAI, Anthropic, Gemini) never receive orphaned `tool_call` IDs in conversation history.
-- **Status**: Confirmed & Implemented (Phase 1.6)
+### 15. Strict Tool-Call / Tool-Result Pairing & Session-Unique ID Mapping
+- **Decision**: `TravelAgent.run_turn()` assigns session-unique internal `call_id`s via `SessionState.register_tool_call_id()` while preserving `original_call_id` metadata on `ToolCall`, `ToolResult`, and `session.tool_call_id_map`. It passes a fresh copy of tool schemas per `generate()` call and emits structured `TOOL_CALL_LIMIT_REACHED` `role="tool"` messages for any skipped tool calls when `max_tool_calls` is reached mid-batch.
+- **Reason**: Guarantees hosted LLM APIs (OpenAI, Anthropic, Gemini) never receive orphaned or colliding `tool_call` IDs across rounds/turns while allowing adapters to correlate back to original provider IDs.
+- **Status**: Confirmed & Implemented (Phase 1.6 / Phase 1.8)
+
+### 16. Per-Run Demo Log Isolation & Explicit Scenario Output Paths
+- **Decision**: `app.py --demo` generates a unique timestamped+suffixed `session_id` per run so logs are written to distinct `.jsonl` files under `artifacts/tool_logs/` without mixing or overwriting existing evidence. `ToolExecutionLogger` defaults to append (`overwrite=False`) and supports explicit `--log-file` / `overwrite=True` for Phase 3 scenario artifacts.
+- **Reason**: Preserves prior evidence safely while keeping Phase 3 scenario file generation clean and predictable.
+- **Status**: Confirmed & Implemented (Phase 1.8)
 
 ---
 

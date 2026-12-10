@@ -36,6 +36,10 @@ Implement the maintainable, testable Python agent engine, validation, session pr
 - Fixed stale `nightly_budget_inr` inheritance on unbudgeted `search_availability` calls and implemented budget-only cached raw-result reuse (`execution_mode="cache_reuse"` in JSONL logs).
 - Fixed single-date ISO validation in `SessionState.update_preferences()` and added regression coverage (`47` tests total).
 
+### Phase 1.8 Final Protocol Identity & Demo Log Isolation ✓
+- Added session-unique internal `call_id` registration (`SessionState.register_tool_call_id()`, `tool_call_id_map`) and `original_call_id` metadata on `ToolCall` / `ToolResult`.
+- Isolated `python app.py --demo` JSONL logs with unique per-run filenames by default plus explicit `--log-file` / `--overwrite-log` support (`ToolExecutionLogger(..., overwrite=...)`).
+
 ### Completion Conditions Verified
 - `python -m unittest discover -s tests -v` passes with isolated temporary log directories
 - `python example_usage.py` continues to pass unchanged
