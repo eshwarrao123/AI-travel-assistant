@@ -51,8 +51,9 @@ Thumbs.db
 
 /create_docs.py
 
-# Locally installed Ponytail skill
-/.agents/skills/ponytail/
+# Locally installed skills (do not publish)
+/.agents/
+/skills-lock.json
 
 # ==========================================
 # ASSIGNMENT SOURCE
