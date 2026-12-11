@@ -134,10 +134,6 @@ Saved Phase 3 evidence artifacts:
   - Python's `validation.py` deterministically rejects unambiguous invalid stay dates (such as check-out before check-in in Scenario 3) before calling the LLM (`0` tool invocations), while ambiguous date phrasing still flows through the LLM and `ToolExecutor` validation.
   - Gemini (`AI_PROVIDER=gemini`) remains available as an optional alternative, though live `generativelanguage.googleapis.com` calls timed out at 60s from the test host during Phase 2A.3.
 
-## Time Spent
-
-- **Developer confirmation required:** `[TODO: enter actual active hours spent before final submission]` *(Repository file timestamps span multi-phase work across 2026-12-08 to 2026-12-11; active engineering hours are not automatically tracked.)*
-
 ## AI Tools Used
 
-See [AI_TOOL_USAGE.md](AI_TOOL_USAGE.md) for the full disclosure of AI coding tools (ChatGPT, Cline/Nemotron, Antigravity/Gemini) and external documentation references used in this project.
+See [AI_TOOL_USAGE.md](AI_TOOL_USAGE.md) for the full disclosure of AI coding tools (ChatGPT, Cline/Nemotron, Antigravity) and external documentation references used in this project.
