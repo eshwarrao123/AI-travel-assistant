@@ -10,6 +10,7 @@ from travel_assistant.llm_client import ChatMessage, LLMClient, ToolCall, ToolRe
 from travel_assistant.session import HotelVerificationRecord, SessionState
 from travel_assistant.tool_executor import ToolExecutor
 from travel_assistant.tool_schemas import get_tool_schemas
+from travel_assistant.validation import prevalidate_stay_date_range
 
 DEFAULT_PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "system_prompt.md"
 
@@ -58,6 +59,7 @@ class AgentTurnResult:
     verified_recommendations: list[HotelVerificationRecord]
     rounds_used: int
     hit_execution_limit: bool
+    validation_error: dict[str, str] | None = None
 
 
 class TravelAgent:
@@ -95,6 +97,38 @@ class TravelAgent:
     def run_turn(self, user_message: str) -> AgentTurnResult:
         """Process one user message through bounded LLM <-> tool-executor rounds."""
         self.session.messages.append(ChatMessage(role="user", content=user_message))
+
+        extracted_dates, date_error = prevalidate_stay_date_range(user_message)
+        if date_error is not None:
+            assert extracted_dates is not None
+            if date_error.code == "OUTSIDE_FIXTURE":
+                response_text = (
+                    f"I cannot search for those stay dates ({extracted_dates.check_in_raw} to "
+                    f"{extracted_dates.check_out_raw}): {date_error.message}"
+                )
+            else:
+                response_text = (
+                    f"I cannot search for those stay dates ({extracted_dates.check_in_raw} to "
+                    f"{extracted_dates.check_out_raw}): {date_error.message} "
+                    "Please provide a valid check-in and check-out date within 2027-01-10 "
+                    "through 2027-01-31 (check-out by 2027-02-01)."
+                )
+            self.session.messages.append(ChatMessage(role="assistant", content=response_text))
+            return AgentTurnResult(
+                response_text=response_text,
+                tool_results=[],
+                verified_recommendations=self.session.get_verified_recommendations(),
+                rounds_used=0,
+                hit_execution_limit=False,
+                validation_error={
+                    "source": "python_deterministic_prevalidation",
+                    "code": date_error.code,
+                    "message": date_error.message,
+                    "parsed_check_in": extracted_dates.check_in_raw,
+                    "parsed_check_out": extracted_dates.check_out_raw,
+                },
+            )
+
         turn_tool_results: list[ToolResult] = []
         calls_executed = 0
 

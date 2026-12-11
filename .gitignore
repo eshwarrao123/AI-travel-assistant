@@ -82,11 +82,11 @@ Thumbs.db
 # Original assignment brief
 /ASSIGNMENT.txt
 
-# Internal development review reports
-/PHASE*_REVIEW.md
-/PHASE*_FIX_REPORT.md
-/PHASE1_8_FINAL_REVIEW.md
+# Internal development review and audit reports
+/PHASE*.md
+/FINAL_SUBMISSION_AUDIT.md
 
-# Preliminary demonstration logs
+# Preliminary demonstration and ad-hoc trial logs
 /artifacts/tool_logs/phase1-demo-*.jsonl
 /artifacts/tool_logs/phase1-demo-scenario1.jsonl
+/artifacts/tool_logs/groq-session-*.jsonl

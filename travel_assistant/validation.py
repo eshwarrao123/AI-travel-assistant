@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+import re
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -14,6 +16,85 @@ FIXTURE_END_CHECK_OUT = date(2027, 2, 1)
 MIN_ADULTS = 1
 MAX_ADULTS = 4
 
+_MONTH_MAP: dict[str, int] = {
+    "january": 1,
+    "jan": 1,
+    "february": 2,
+    "feb": 2,
+    "march": 3,
+    "mar": 3,
+    "april": 4,
+    "apr": 4,
+    "may": 5,
+    "june": 6,
+    "jun": 6,
+    "july": 7,
+    "jul": 7,
+    "august": 8,
+    "aug": 8,
+    "september": 9,
+    "sep": 9,
+    "sept": 9,
+    "october": 10,
+    "oct": 10,
+    "november": 11,
+    "nov": 11,
+    "december": 12,
+    "dec": 12,
+}
+_MONTH_PATTERN = "|".join(sorted(_MONTH_MAP.keys(), key=len, reverse=True))
+_CONNECTOR_PATTERN = r"(?:\b(?:to|until|till|through)\b|[-–—])"
+_ORDINAL_DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
+_DMY_PATTERN = rf"{_ORDINAL_DAY}\s+({_MONTH_PATTERN})\.?,?\s+(\d{{4}})"
+_MDY_PATTERN = rf"({_MONTH_PATTERN})\.?\s+{_ORDINAL_DAY},?\s+(\d{{4}})"
+
+_ISO_PAIR_RE = re.compile(
+    rf"(?<!\d)(\d{{4}}-\d{{2}}-\d{{2}})\s*{_CONNECTOR_PATTERN}\s*(\d{{4}}-\d{{2}}-\d{{2}})(?!\d)",
+    re.IGNORECASE,
+)
+_ISO_BETWEEN_RE = re.compile(
+    r"\bbetween\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})(?!\d)",
+    re.IGNORECASE,
+)
+_DMY_PAIR_RE = re.compile(
+    rf"\b{_DMY_PATTERN}\s*{_CONNECTOR_PATTERN}\s*{_DMY_PATTERN}\b",
+    re.IGNORECASE,
+)
+_DMY_BETWEEN_RE = re.compile(
+    rf"\bbetween\s+{_DMY_PATTERN}\s+and\s+{_DMY_PATTERN}\b",
+    re.IGNORECASE,
+)
+_MDY_PAIR_RE = re.compile(
+    rf"\b{_MDY_PATTERN}\s*{_CONNECTOR_PATTERN}\s*{_MDY_PATTERN}\b",
+    re.IGNORECASE,
+)
+_MDY_BETWEEN_RE = re.compile(
+    rf"\bbetween\s+{_MDY_PATTERN}\s+and\s+{_MDY_PATTERN}\b",
+    re.IGNORECASE,
+)
+_CROSS_MONTH_SAME_YEAR_RE = re.compile(
+    rf"\b{_ORDINAL_DAY}\s+({_MONTH_PATTERN})\.?\s*{_CONNECTOR_PATTERN}\s*"
+    rf"{_ORDINAL_DAY}\s+({_MONTH_PATTERN})\.?,?\s+(\d{{4}})\b",
+    re.IGNORECASE,
+)
+_SHARED_MONTH_DMY_RE = re.compile(
+    rf"\b{_ORDINAL_DAY}\s*{_CONNECTOR_PATTERN}\s*{_ORDINAL_DAY}\s+({_MONTH_PATTERN})\.?,?\s+(\d{{4}})\b",
+    re.IGNORECASE,
+)
+_SHARED_MONTH_MDY_RE = re.compile(
+    rf"\b({_MONTH_PATTERN})\.?\s+{_ORDINAL_DAY}\s*{_CONNECTOR_PATTERN}\s*{_ORDINAL_DAY},?\s+(\d{{4}})\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class ExtractedDateRange:
+    """Result of narrow deterministic date-range extraction from user text."""
+
+    check_in_raw: str
+    check_out_raw: str
+    unambiguous: bool
+
 
 class ValidationError(Exception):
     """Structured deterministic validation error."""
@@ -22,6 +103,114 @@ class ValidationError(Exception):
         self.code = code
         self.message = message
         super().__init__(message)
+
+
+def _format_candidate_iso(year_str: str, month_name: str, day_str: str) -> str:
+    month_num = _MONTH_MAP[month_name.lower().rstrip(".")]
+    return f"{int(year_str):04d}-{month_num:02d}-{int(day_str):02d}"
+
+
+def extract_unambiguous_date_range(text: str) -> ExtractedDateRange | None:
+    """Extract an explicit stay date range from customer text without guessing ambiguous phrasing."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+
+    candidates: list[tuple[int, int, str, str]] = []
+
+    for pattern in (_ISO_PAIR_RE, _ISO_BETWEEN_RE):
+        for match in pattern.finditer(text):
+            candidates.append((match.start(), match.end(), match.group(1), match.group(2)))
+
+    for pattern in (_DMY_PAIR_RE, _DMY_BETWEEN_RE):
+        for match in pattern.finditer(text):
+            d1, m1, y1, d2, m2, y2 = match.groups()
+            candidates.append(
+                (
+                    match.start(),
+                    match.end(),
+                    _format_candidate_iso(y1, m1, d1),
+                    _format_candidate_iso(y2, m2, d2),
+                )
+            )
+
+    for pattern in (_MDY_PAIR_RE, _MDY_BETWEEN_RE):
+        for match in pattern.finditer(text):
+            m1, d1, y1, m2, d2, y2 = match.groups()
+            candidates.append(
+                (
+                    match.start(),
+                    match.end(),
+                    _format_candidate_iso(y1, m1, d1),
+                    _format_candidate_iso(y2, m2, d2),
+                )
+            )
+
+    for match in _CROSS_MONTH_SAME_YEAR_RE.finditer(text):
+        d1, m1, d2, m2, year = match.groups()
+        candidates.append(
+            (
+                match.start(),
+                match.end(),
+                _format_candidate_iso(year, m1, d1),
+                _format_candidate_iso(year, m2, d2),
+            )
+        )
+
+    for match in _SHARED_MONTH_DMY_RE.finditer(text):
+        d1, d2, month_name, year = match.groups()
+        candidates.append(
+            (
+                match.start(),
+                match.end(),
+                _format_candidate_iso(year, month_name, d1),
+                _format_candidate_iso(year, month_name, d2),
+            )
+        )
+
+    for match in _SHARED_MONTH_MDY_RE.finditer(text):
+        month_name, d1, d2, year = match.groups()
+        candidates.append(
+            (
+                match.start(),
+                match.end(),
+                _format_candidate_iso(year, month_name, d1),
+                _format_candidate_iso(year, month_name, d2),
+            )
+        )
+
+    if not candidates:
+        return None
+
+    # Keep longest non-overlapping spans so sub-patterns never duplicate a full match.
+    candidates.sort(key=lambda item: (-(item[1] - item[0]), item[0]))
+    accepted: list[tuple[int, int, str, str]] = []
+    for cand in candidates:
+        c_start, c_end, _, _ = cand
+        if any(not (c_end <= a_start or c_start >= a_end) for a_start, a_end, _, _ in accepted):
+            continue
+        accepted.append(cand)
+
+    accepted.sort(key=lambda item: item[0])
+    _, _, first_in, first_out = accepted[0]
+    return ExtractedDateRange(
+        check_in_raw=first_in,
+        check_out_raw=first_out,
+        unambiguous=(len(accepted) == 1),
+    )
+
+
+def prevalidate_stay_date_range(
+    text: str,
+) -> tuple[ExtractedDateRange | None, ValidationError | None]:
+    """Deterministically validate an unambiguous extracted stay date pair before LLM invocation."""
+    extracted = extract_unambiguous_date_range(text)
+    if extracted is None or not extracted.unambiguous:
+        return extracted, None
+    try:
+        validate_stay_dates(extracted.check_in_raw, extracted.check_out_raw)
+    except ValidationError as exc:
+        return extracted, exc
+    return extracted, None
 
 
 def validate_destination(value: Any) -> str:

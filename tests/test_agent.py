@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import app
+from scripts import run_scenarios
 from travel_assistant.agent import AgentConfig, TravelAgent
 from travel_assistant.llm_client import AssistantResponse, ChatMessage, FakeLLMClient, ToolCall
 from travel_assistant.logging_config import ToolExecutionLogger
@@ -174,7 +176,35 @@ class TestTravelAgent(unittest.TestCase):
         self.assertEqual(turn2.tool_results[0].data["raw_result_count"], 3)
 
     def test_scenario_3_invalid_dates_no_retry(self) -> None:
-        agent, _session, logger, _llm = self._build_agent(
+        # 1) Explicit Scenario 3 invalid date range is rejected deterministically by Python BEFORE LLM or tools run.
+        agent_pre, _session_pre, logger_pre, llm_pre = self._build_agent(
+            script=[AssistantResponse(text="Should never be reached")]
+        )
+        res_pre = agent_pre.run_turn(
+            "Find a hotel in Goa for two adults from 15 January 2027 to 12 January 2027."
+        )
+        self.assertEqual(llm_pre.recorded_requests, [])
+        self.assertEqual(res_pre.rounds_used, 0)
+        self.assertEqual(res_pre.tool_results, [])
+        self.assertEqual(len(logger_pre.records), 0)
+        assert res_pre.validation_error is not None
+        self.assertEqual(res_pre.validation_error["source"], "python_deterministic_prevalidation")
+        self.assertEqual(res_pre.validation_error["code"], "INVALID_STAY")
+        self.assertEqual(res_pre.validation_error["parsed_check_in"], "2027-01-15")
+        self.assertEqual(res_pre.validation_error["parsed_check_out"], "2027-01-12")
+        self.assertIn("after check-in", res_pre.response_text)
+
+        # 2) Valid explicit dates still reach the LLM normally.
+        agent_valid, _sess_v, _logger_v, llm_v = self._build_agent(
+            script=[AssistantResponse(text="Proceeded to LLM cleanly.")]
+        )
+        res_valid = agent_valid.run_turn("Find a hotel in Goa from 12 to 14 January 2027 for 2 adults.")
+        self.assertEqual(len(llm_v.recorded_requests), 1)
+        self.assertIsNone(res_valid.validation_error)
+        self.assertEqual(res_valid.response_text, "Proceeded to LLM cleanly.")
+
+        # 3) Ambiguous date wording reaches the LLM, and ToolExecutor still enforces INVALID_STAY with 0 retries.
+        agent, _session, logger, llm = self._build_agent(
             script=[
                 AssistantResponse(
                     tool_calls=[
@@ -195,11 +225,38 @@ class TestTravelAgent(unittest.TestCase):
                 ),
             ]
         )
-        res = agent.run_turn("Find a hotel in Goa from 14 to 12 January 2027 for 2 adults.")
+        res = agent.run_turn("Find a hotel in Goa for those dates for 2 adults.")
+        self.assertEqual(len(llm.recorded_requests), 2)
         self.assertEqual(res.tool_results[0].attempts, 1)
         self.assertEqual(res.tool_results[0].error_code, "INVALID_STAY")
         self.assertIn("after check-in", res.response_text)
         self.assertEqual(len(logger.records), 1)
+
+    def test_scenario_3_runner_records_deterministic_python_validation(self) -> None:
+        fake_llm = FakeLLMClient(script=[AssistantResponse(text="Should not be called")])
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_root = Path(tmp_dir)
+            spec = run_scenarios.SCENARIOS[2]  # Scenario 3
+            with patch.object(run_scenarios, "PROJECT_ROOT", tmp_root), patch.object(
+                app,
+                "create_live_llm_client",
+                return_value=fake_llm,
+            ):
+                payload = run_scenarios.run_single_scenario(spec)
+
+            self.assertEqual(fake_llm.recorded_requests, [])
+            self.assertEqual(payload["outcome"], "completed")
+            self.assertEqual(payload["tool_log_record_count"], 0)
+            self.assertEqual(payload["turns"][0]["rounds_used"], 0)
+            self.assertEqual(payload["turns"][0]["tool_results"], [])
+            verr = payload["turns"][0]["validation_error"]
+            assert verr is not None
+            self.assertEqual(verr["code"], "INVALID_STAY")
+            self.assertEqual(verr["parsed_check_in"], "2027-01-15")
+            self.assertEqual(verr["parsed_check_out"], "2027-01-12")
+            log_file = tmp_root / "artifacts" / "tool_logs" / f"{spec.slug}.jsonl"
+            self.assertTrue(log_file.is_file())
+            self.assertEqual(log_file.read_text(encoding="utf-8"), "")
 
     def test_scenario_4_no_budget_qualified_option(self) -> None:
         agent, _session, _logger, _llm = self._build_agent(

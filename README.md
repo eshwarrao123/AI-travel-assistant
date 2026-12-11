@@ -1,97 +1,143 @@
 # AI Travel Assistant
 
-A deterministic, tool-using hotel search assistant in Python using a custom bounded agent loop with **Groq (`openai/gpt-oss-120b`)** as the active runtime provider and **Google Gemini (`gemini-4-hydrogen`)** as an optional alternative provider.
+A deterministic, tool-using hotel search assistant in Python built around a custom bounded agent loop with **Groq (`openai/gpt-oss-120b`)** as the active runtime provider and **Google Gemini (`gemini-4-hydrogen`)** as an optional alternative provider.
+
+## Overview & Architecture
+
+The assistant helps customers search available single-room hotel stays, obtain authoritative full price quotes (room subtotal, taxes, booking fees, total in INR), and inspect cancellation policies (`Asia/Kolkata` timezone) strictly through the three supplied mock tools—never by reading `hotels.json` directly or inventing figures.
+
+```text
+app.py (CLI + .env loader + provider selection)
+  └── TravelAgent (agent.py: bounded loop, max_tool_rounds=8, max_tool_calls=12)
+        ├── LLMClient (llm_client.py)
+        │     ├── GroqChatClient (groq_client.py — active default: openai/gpt-oss-120b)
+        │     ├── GeminiInteractionsClient (gemini_client.py — optional: gemini-4-hydrogen)
+        │     └── FakeLLMClient (offline demo & unit tests)
+        ├── SessionState (session.py — stay preferences, ID provenance, budget filter, call-ID map)
+        └── ToolExecutor (tool_executor.py)
+              ├── Validation (validation.py — dates, adults, budget, IDs)
+              ├── Supplied Mock Tools (mock_tools.py -> hotels.json)
+              └── ToolExecutionLogger (logging_config.py -> artifacts/tool_logs/*.jsonl)
+```
+
+For deeper documentation, see [ARCHITECTURE.md](ARCHITECTURE.md), [TRD.md](TRD.md), [TOOL_FLOW.md](TOOL_FLOW.md), and [DECISIONS.md](DECISIONS.md).
 
 ## Project Structure
 
-- `app.py` — CLI entry point (`python app.py` for live Groq/Gemini mode selected via `AI_PROVIDER`; `python app.py --demo` for offline scripted demo)
-- `prompts/system_prompt.md` — Runtime system prompt loaded by the agent
-- `travel_assistant/` — Core agent engine (`agent.py`, `llm_client.py`, `groq_client.py`, `gemini_client.py`, `tool_schemas.py`, `tool_executor.py`, `validation.py`, `session.py`, `output.py`, `logging_config.py`)
-- `mock_tools.py`, `hotels.json`, `example_usage.py` — Supplied fictional hotel tools and dataset (unmodified)
-- `tests/` — Standard-library `unittest` suite (offline, mocked Gemini SDK)
-- `artifacts/tool_logs/` — Structured JSON Lines (`.jsonl`) tool execution logs
+- `app.py` — Interactive CLI entry point (`AI_PROVIDER=groq` default, `AI_PROVIDER=gemini` optional, `--demo` offline mode)
+- `scripts/run_scenarios.py` — Minimal Phase 3 live scenario runner capturing paired conversation JSON and JSONL tool logs
+- `prompts/system_prompt.md` — Single runtime system prompt loaded by `AgentConfig` and `app.py`
+- `travel_assistant/` — Core package (`agent.py`, `llm_client.py`, `groq_client.py`, `gemini_client.py`, `tool_schemas.py`, `tool_executor.py`, `validation.py`, `session.py`, `output.py`, `logging_config.py`)
+- `mock_tools.py`, `hotels.json`, `example_usage.py` — Supplied fictional hotel tools and fixture dataset (unmodified)
+- `tests/` — Standard-library `unittest` suite (73 offline tests using mocked SDK responses)
+- `artifacts/conversations/` & `artifacts/tool_logs/` — Saved live scenario transcripts (`.json`) and structured tool execution logs (`.jsonl`)
 
-## Setup (Python 3.12+)
+## Setup (Python 3.11+ / Tested on 3.12.10)
 
-Install the runtime SDK dependencies (`groq`, `google-genai`, and `python-dotenv`):
+Install the runtime dependencies (`groq`, `google-genai`, and `python-dotenv`):
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Tested with Python `3.12.10`, `groq==1.7.0`, `google-genai==3.9.0` (minimum `2.34.0` required for the Interactions API), and `python-dotenv>=1.0.0,<2.0.0`.
+Tested with:
+- **Python:** `3.12.10` (compatible with Python `3.11+`)
+- **Groq SDK:** `groq==1.7.0`
+- **Google GenAI SDK:** `google-genai==3.9.0` (optional alternative; minimum `2.34.0` for Interactions API)
+- **Dotenv:** `python-dotenv>=1.0.0,<2.0.0`
 
-## Runtime Configuration
+## Environment & Provider Configuration (`.env`)
 
 Live interactive mode selects the provider via `AI_PROVIDER` (defaults to `groq`):
-- **`AI_PROVIDER=groq`** (active default): authenticates with `GROQ_API_KEY` and uses `GROQ_MODEL` (defaults to `openai/gpt-oss-120b`).
-- **`AI_PROVIDER=gemini`** (optional alternative): authenticates with `GEMINI_API_KEY` and uses `GEMINI_MODEL` (defaults to `gemini-4-hydrogen`).
+- **`AI_PROVIDER=groq`** (active default): uses `GROQ_API_KEY` and `GROQ_MODEL` (defaults to `openai/gpt-oss-120b`).
+- **`AI_PROVIDER=gemini`** (optional alternative): uses `GEMINI_API_KEY` and `GEMINI_MODEL` (defaults to `gemini-4-hydrogen`).
 
-### Option 1: Project-local `.env` file (recommended for local development)
+### Creating `.env` locally
 
-1. Copy the template `.env.example` to `.env` in the project root:
-   - **PowerShell**:
-     ```powershell
-     Copy-Item .env.example .env
-     ```
-   - **POSIX / bash**:
-     ```bash
-     cp .env.example .env
-     ```
-2. Edit `.env` and replace the placeholder with your Groq API key from [Groq Console](https://console.groq.com/keys):
+1. Copy `.env.example` to `.env` in the project root:
+   - **PowerShell**: `Copy-Item .env.example .env`
+   - **POSIX / bash**: `cp .env.example .env`
+2. Edit `.env` with your API key (never commit `.env`):
    ```dotenv
    AI_PROVIDER=groq
    GROQ_API_KEY=your_groq_api_key_here
    GROQ_MODEL=openai/gpt-oss-120b
    ```
-   To use Gemini instead, set `AI_PROVIDER=gemini` and configure `GEMINI_API_KEY` / `GEMINI_MODEL`.
-3. Run the application (`python app.py`). `app.py` calls `load_dotenv(override=False)` once before initializing the selected provider client, so any variables already exported in your shell environment take precedence over `.env`.
+   To run with Gemini instead, set `AI_PROVIDER=gemini` and configure `GEMINI_API_KEY` / `GEMINI_MODEL`.
+3. `app.py` invokes `load_dotenv(override=False)` once before creating the live client, so variables already set in your OS shell take precedence over `.env`. `.gitignore` ignores `.env` and `.env.*` while keeping `.env.example`.
 
-### Option 2: Shell environment variables
+## Running the CLI & Offline Tests
 
-- **PowerShell**:
-  ```powershell
-  $env:AI_PROVIDER = "groq"
-  $env:GROQ_API_KEY = "your-groq-api-key"
-  python app.py
-  ```
-- **POSIX / bash**:
-  ```bash
-  export AI_PROVIDER="groq"
-  export GROQ_API_KEY="your-groq-api-key"
-  python app.py
-  ```
-
-### Keeping credentials out of GitHub
-
-- `.gitignore` explicitly ignores `.env` and `.env.*` while allowing `.env.example`.
-- Never commit `.env`, paste real keys into `.env.example`, or include API keys in logs, tests, or reports.
-- Before committing, verify `.env` is ignored (`git check-ignore -v .env`) and untracked (`git status`).
-
-## Running & Testing
-
-- **Interactive live CLI** (requires `GEMINI_API_KEY`):
+- **Interactive live CLI** (uses `.env` or shell env; Groq default):
   ```bash
   python app.py
   ```
-- **Offline scripted demonstration** (uses `FakeLLMClient`, no API key required):
+- **Offline scripted demonstration** (`FakeLLMClient`, no API key required):
   ```bash
   python app.py --demo
   ```
-  Optional flags: `--log-file <path>` and `--overwrite-log` for capturing single-run scenario logs.
+  Optional flags: `--log-file <path>` and `--overwrite-log`.
 - **Original starter tool demonstration**:
   ```bash
   python example_usage.py
   ```
-- **Automated unit & integration tests** (offline, no API key required):
+- **Automated offline unit & integration tests** (73 tests, no API key or network required):
   ```bash
   python -m unittest discover -s tests -v
   ```
 
-## Runtime Model & Design Notes
+## How Tool Calling Works
 
-- **Active provider (Groq)**: `openai/gpt-oss-120b` via `groq==1.7.0` Chat Completions (`GroqChatClient`). Chat Completions is stateless per request, so `GroqChatClient` sends the full normalized conversation history (`system`, `user`, `assistant` with `tool_calls`, and `tool` with `tool_call_id` + `name` + JSON `content`) on every call. `openai/gpt-oss-120b` does not support parallel tool calls, so `parallel_tool_calls=False` is configured and `TravelAgent` executes tool calls sequentially.
-- **Alternative provider (Gemini)**: `gemini-4-hydrogen` (default; overridable via `GEMINI_MODEL`) via `google-genai` Interactions API (`GeminiInteractionsClient`, `thinking_level="medium"`, `store=True`, `previous_interaction_id` message deltas).
-- **Timeouts & error handling**: Both adapters use a 60-second request timeout (`timeout=60.0` in Groq; `types.HttpOptions(timeout=60000)` ms and `interactions.create(timeout=60.0)` s in Gemini) and map SDK/transport exceptions into safe `ProviderError` subclasses without retrying ambiguous timeouts or leaking keys/headers. `GroqChatClient` disables internal SDK retries (`max_retries=0`) and applies bounded retries only for `429` (honoring `Retry-After` up to 20s) and transient `5xx` (excluding `504`).
-- **Client-side tool execution**: Automatic SDK tool execution and built-in hosted tools (browser search, code execution, Google Search, Maps) are never exposed; models emit function calls, and `ToolExecutor` validates arguments, enforces session-scoped ID provenance, applies post-search nightly budget filtering, and returns JSON tool results matched by `original_call_id`.
-- **Known limitations**: Single room, 1–4 adult guests, INR currency, and fixture dates `2027-01-10` to `2027-01-31` (check-out by `2027-02-01`). Information only (no booking or payments). `openai/gpt-oss-120b` does not support parallel tool calling (requires sequential rounds) and Groq free-tier TPM rate limits can throttle rapid multi-round tool calls without `Retry-After` pacing. Explicit `cachedContents` caching is not supported on `gemini-4-hydrogen`.
+1. **Allowlisted schemas only**: Only `search_availability`, `calculate_quote`, and `get_cancellation_policy` are exposed (`tool_schemas.py`). Hosted provider tools (`browser_search`, `code_execution`, Google Search, Maps) are never enabled.
+2. **Client-side sequential execution**: `GroqChatClient` sets `parallel_tool_calls=False` (`openai/gpt-oss-120b` does not support parallel tool calls) and sends the full normalized conversation history (`system`, `user`, `assistant` with `tool_calls`, and `tool` with `tool_call_id`, `name`, and JSON `content`) on every request. `TravelAgent` assigns session-unique internal IDs while preserving `original_call_id` for provider correlation.
+3. **Deterministic validation & budget separation**: Before invoking the LLM, `TravelAgent` deterministically pre-validates any unambiguous explicit stay date pair (`YYYY-MM-DD`, full natural-language dates, or compact same-month ranges) against `validation.validate_stay_dates()` (`INVALID_DATE`, `INVALID_STAY`, `OUTSIDE_FIXTURE`). `ToolExecutor` also validates destination, dates, stay order, fixture range, and integer guest count (`1`–`4`, rejecting booleans) **before** invoking `mock_tools`. `max_nightly_budget_inr` is stripped before calling `mock_tools.search_availability()` and applied in Python against `nightly_rate_inr` after raw results return.
+4. **Session-scoped ID provenance**: `calculate_quote` and `get_cancellation_policy` require `(hotel_id, rate_id)` pairs originating from an active matching `SearchRecord` that meets the active nightly budget.
+5. **Bounded retries**: `ToolExecutor` retries `UPSTREAM_TIMEOUT` (`TRAVEL_MOCK_FAIL_TOOL`) at most once (`2` attempts total) and performs `0` retries on deterministic validation/provenance errors. Both `calculate_quote` and `get_cancellation_policy` must succeed before a candidate is marked verified.
+
+## Reproducing the Five Evaluation Scenarios
+
+To re-run all five live scenarios against Groq (`openai/gpt-oss-120b`) and regenerate the paired artifacts:
+
+```bash
+python scripts/run_scenarios.py --pause-seconds 35
+```
+
+Or run individual scenarios (e.g., Scenario 5 sets `TRAVEL_MOCK_FAIL_TOOL=calculate_quote` temporarily in a `try/finally` block and restores the environment afterward):
+
+```bash
+python scripts/run_scenarios.py --scenarios 5 --pause-seconds 0
+```
+
+Saved Phase 3 evidence artifacts:
+- Conversations (`artifacts/conversations/`):
+  - `scenario_01_complete_goa.json`
+  - `scenario_02_missing_dates.json`
+  - `scenario_03_invalid_dates.json`
+  - `scenario_04_no_budget_match.json`
+  - `scenario_05_quote_timeout.json`
+- Tool logs (`artifacts/tool_logs/`):
+  - `scenario_01_complete_goa.jsonl`
+  - `scenario_02_missing_dates.jsonl`
+  - `scenario_03_invalid_dates.jsonl`
+  - `scenario_04_no_budget_match.jsonl`
+  - `scenario_05_quote_timeout.jsonl`
+
+## Key Design Decisions, Assumptions & Limitations
+
+- **Custom bounded agent loop** over external agent frameworks for full transparency, deterministic validation, and zero-dependency offline testing.
+- **Provider-independent `LLMClient` abstraction** supporting both stateless-request Chat Completions (`GroqChatClient`, sending full history) and stateful `previous_interaction_id` Interactions (`GeminiInteractionsClient`, sending message deltas).
+- **Explicit retry coordination**: `GroqChatClient` disables hidden SDK retries (`max_retries=0`) and applies bounded retries only for HTTP `429` (honoring `Retry-After` up to 60s) and transient `5xx` (excluding `504`), never retrying ambiguous timeouts.
+- **Scope & assumptions**: Single room, `1`–`4` adult guests, INR currency, fictional fixture stays within `2027-01-10` to `2027-01-31` (check-out by `2027-02-01`), nightly budget evaluated before taxes and fees, information only (no booking or payments).
+- **Known limitations**:
+  - `openai/gpt-oss-120b` on Groq does not support parallel tool calls, requiring sequential tool rounds (`~6` rounds for multi-hotel quote + policy retrieval).
+  - Groq free-tier TPM limits (~8,000 TPM on `openai/gpt-oss-120b`) can throttle rapid multi-round bursts, mitigated via `Retry-After` backoff and inter-scenario pacing.
+  - Python's `validation.py` deterministically rejects unambiguous invalid stay dates (such as check-out before check-in in Scenario 3) before calling the LLM (`0` tool invocations), while ambiguous date phrasing still flows through the LLM and `ToolExecutor` validation.
+  - Gemini (`AI_PROVIDER=gemini`) remains available as an optional alternative, though live `generativelanguage.googleapis.com` calls timed out at 60s from the test host during Phase 2A.3.
+
+## Time Spent
+
+- **Developer confirmation required:** `[TODO: enter actual active hours spent before final submission]` *(Repository file timestamps span multi-phase work across 2026-12-08 to 2026-12-11; active engineering hours are not automatically tracked.)*
+
+## AI Tools Used
+
+See [AI_TOOL_USAGE.md](AI_TOOL_USAGE.md) for the full disclosure of AI coding tools (ChatGPT, Cline/Nemotron, Antigravity/Gemini) and external documentation references used in this project.

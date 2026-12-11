@@ -1,0 +1,51 @@
+{
+  "scenario_number": 3,
+  "scenario_slug": "scenario_03_invalid_dates",
+  "scenario_name": "Scenario 3 — Invalid Dates (Check-out Before Check-in)",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "session_id": "scenario_03_invalid_dates-20261211T114929Z",
+  "started_at": "2026-12-11T11:49:29.492598+00:00",
+  "completed_at": "2026-12-11T11:49:30.083086+00:00",
+  "elapsed_seconds": 0.591,
+  "outcome": "completed",
+  "error": null,
+  "retained_session_state": {
+    "destination": null,
+    "check_in": null,
+    "check_out": null,
+    "adults": null,
+    "nightly_budget_inr": null
+  },
+  "turns": [
+    {
+      "turn_number": 1,
+      "user_message": "Find a hotel in Goa for two adults from 15 January 2027 to 12 January 2027.",
+      "assistant_response": "I cannot search for those stay dates (2027-01-15 to 2027-01-12): Check-out date must be after check-in date. Please provide a valid check-in and check-out date within 2027-01-10 through 2027-01-31 (check-out by 2027-02-01).",
+      "rounds_used": 0,
+      "hit_execution_limit": false,
+      "elapsed_seconds": 0.0,
+      "validation_error": {
+        "source": "python_deterministic_prevalidation",
+        "code": "INVALID_STAY",
+        "message": "Check-out date must be after check-in date.",
+        "parsed_check_in": "2027-01-15",
+        "parsed_check_out": "2027-01-12"
+      },
+      "tool_results": []
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Find a hotel in Goa for two adults from 15 January 2027 to 12 January 2027."
+    },
+    {
+      "role": "assistant",
+      "content": "I cannot search for those stay dates (2027-01-15 to 2027-01-12): Check-out date must be after check-in date. Please provide a valid check-in and check-out date within 2027-01-10 through 2027-01-31 (check-out by 2027-02-01)."
+    }
+  ],
+  "verified_recommendations": [],
+  "tool_log_path": "artifacts/tool_logs/scenario_03_invalid_dates.jsonl",
+  "tool_log_record_count": 0
+}

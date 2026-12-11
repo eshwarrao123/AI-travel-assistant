@@ -60,7 +60,12 @@ from travel_assistant.session import (
 )
 from travel_assistant.tool_executor import ToolExecutor
 from travel_assistant.tool_schemas import ALLOWED_TOOL_NAMES, get_tool_schemas
-from travel_assistant.validation import ValidationError
+from travel_assistant.validation import (
+    ExtractedDateRange,
+    ValidationError,
+    extract_unambiguous_date_range,
+    prevalidate_stay_date_range,
+)
 
 __all__ = [
     "ALLOWED_TOOL_NAMES",
@@ -73,6 +78,7 @@ __all__ = [
     "DEFAULT_GROQ_TIMEOUT_SECONDS",
     "DEFAULT_THINKING_LEVEL",
     "DEFAULT_TIMEOUT_SECONDS",
+    "ExtractedDateRange",
     "FakeLLMClient",
     "GEMINI_MODEL_ID",
     "GROQ_API_KEY_ENV_VAR",
@@ -113,6 +119,8 @@ __all__ = [
     "ValidationError",
     "apply_budget_filter",
     "classify_candidate_status",
+    "extract_unambiguous_date_range",
+    "prevalidate_stay_date_range",
     "format_cancellation_deadline",
     "format_candidate_summary",
     "format_session_summary",
