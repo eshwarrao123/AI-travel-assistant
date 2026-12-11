@@ -7,10 +7,10 @@
 - **Reason**: Small scope (3 tools, fixed fixture); custom loop is transparent, stdlib-only, and directly testable.
 - **Status**: Confirmed
 
-### 2. Python Standard Library Only (No Third-Party Runtime Dependencies)
-- **Decision**: Zero third-party packages at runtime; use Python 3.11+ standard library only.
-- **Reason**: Matches assignment and starter pack constraints and guarantees reproducibility.
-- **Status**: Confirmed
+### 2. Python Standard Library Core + Minimal Live SDK Dependencies
+- **Decision**: Keep the core engine, validation, session provenance, logging, and mock tools pure Python 3.11+ standard library, and include only `groq==1.7.0` (active runtime provider), `google-genai==3.9.0` (optional Gemini alternative), and `python-dotenv>=1.0.0,<2.0.0` in `requirements.txt` (no LangChain/LangGraph).
+- **Reason**: Preserves zero-dependency offline execution (`--demo` and unit tests) while supporting both Groq Chat Completions and Gemini Interactions API in live mode.
+- **Status**: Confirmed & Updated (Phase 2B)
 
 ### 3. Three Supported Tool Names Only
 - **Decision**: Execution layer accepts only `search_availability`, `calculate_quote`, and `get_cancellation_policy`.
@@ -82,16 +82,28 @@
 - **Reason**: Preserves prior evidence safely while keeping Phase 3 scenario file generation clean and predictable.
 - **Status**: Confirmed & Implemented (Phase 1.8)
 
+### 17. Runtime LLM Provider & Model Decision (Phase 2A)
+- **Decision**: Use Google Gemini Developer API with model `gemini-4-hydrogen` via the stateful Interactions API (`google-genai==3.9.0`, minimum `2.34.0`), `thinking_level="medium"`, `store=True`, and client-side tool execution only (no automatic SDK function execution, no Search/Maps/Computer Use tools).
+- **Reason**: `gemini-4-hydrogen` is optimized for fast agentic tool calling with unified 1M context, native `thinking_level` control, and server-side state (`previous_interaction_id`) that preserves thought signatures automatically across `function_call` / `function_result` turns.
+- **Cost & Free-Tier Considerations**: `thinking_level="medium"` lowers reasoning token usage compared to `high`/`xhigh`; stateful `store=True` interactions are retained for 1 day on the free tier and 55 days on the paid tier; standard Gemini Developer API rate limits/quotas apply.
+- **Status**: Confirmed & Implemented (Phase 2A; awaiting developer manual live test)
+
+### 18. Per-Session Provider State & Delta Tracking
+- **Decision**: Extend `LLMClient.generate()` with optional `session_id: str | None = None`, and track per-session `previous_interaction_id` and `synced_message_count` inside `GeminiInteractionsClient`. Only unsent `user` inputs or `function_result` deltas (matched by `original_call_id`) are sent; turn-scoped `system_instruction`, `tools`, and `generation_config` are re-specified per interaction.
+- **Reason**: Prevents cross-session interaction-ID leakage and avoids duplicating server-stored assistant/tool messages or tampering with thought signatures.
+- **Status**: Confirmed & Implemented (Phase 2A)
+
+### 19. Active Groq Runtime Adapter & Sequential Tool Calling (Phase 2B)
+- **Decision**: Use Groq (`GroqChatClient`, `groq==1.7.0`) with `openai/gpt-oss-120b` as the default live runtime provider (`AI_PROVIDER=groq`), while keeping `GeminiInteractionsClient` (`AI_PROVIDER=gemini`) as an optional alternative.
+- **Conversation History Difference**: `GroqChatClient` sends the full normalized conversation history (`system`, `user`, `assistant` with `tool_calls`, `tool` with `tool_call_id` + `name` + serialized JSON) on every Chat Completions request; `GeminiInteractionsClient` remains delta-based via `previous_interaction_id`.
+- **Sequential Tool-Calling Enforcement**: Groq documents that `openai/gpt-oss-120b` does not support parallel tool calls. `GroqChatClient` sets `parallel_tool_calls=False`, configures `max_retries=0` on the Groq SDK client to avoid conflicting retries, and executes any returned calls sequentially in `TravelAgent` with bounded `429` (`Retry-After` capped at 20s) / transient `5xx` retries only.
+- **Status**: Confirmed & Implemented (Phase 2B)
+
 ---
 
-## Open Decisions (Deferred to Phase 2 / Phase 3)
+## Open Decisions (Deferred to Phase 3)
 
-### 1. Runtime LLM Provider & Model Selection
-- **Options**: Google Gemini API, Anthropic Claude API, OpenAI API, or local model supporting native tool/function calling.
-- **Required before**: Phase 2 LLM integration.
-- **Status**: Open — intentionally deferred to Phase 2.
-
-### 2. Saved Scenario Artifact Packaging Format for Final Submission
+### 1. Saved Scenario Artifact Packaging Format for Final Submission
 - **Detail**: Confirm exact naming/export presentation of the 5 scenario conversation transcripts alongside the JSONL tool logs for submission.
 - **Required before**: Phase 3 submission.
 - **Status**: Open — JSONL tool logs and in-memory transcripts already structured in Phase 1.

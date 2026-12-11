@@ -2,9 +2,10 @@
 
 ## Python Runtime Requirements
 - Python 3.11+ compatible (verified on Python 3.12.10)
-- Python standard library only (`json`, `os`, `datetime`, `dataclasses`, `pathlib`, `time`, `typing`, `uuid`, `unittest`)
-- No third-party packages at runtime
+- Core deterministic runtime and mock tools use Python standard library only
+- Phase 2B active runtime LLM integration uses the official `groq` Python SDK (`groq==1.7.0` tested) with `python-dotenv>=1.0.0,<2.0.0`; optional Gemini alternative uses `google-genai==3.9.0` (minimum `2.34.0` for Interactions API), all listed in `requirements.txt`
 - `TRAVEL_MOCK_FAIL_TOOL` environment variable for simulating `UPSTREAM_TIMEOUT` failures during testing/development
+- `AI_PROVIDER` (`groq` default, or `gemini`), `GROQ_API_KEY` (and optional `GROQ_MODEL`, defaulting to `openai/gpt-oss-120b`), or `GEMINI_API_KEY` (and optional `GEMINI_MODEL`, defaulting to `gemini-4-hydrogen`) required at runtime for live `python app.py` mode via process environment or project-local `.env` loaded by `app.load_local_env()` with `override=False` (never required for `--demo` or unit tests)
 
 ## Supplied Tool Contracts
 
@@ -69,9 +70,13 @@
 - Never log API keys or credentials (secret-like keys redacted)
 
 ## Runtime LLM Integration & Security Considerations
-- Provider-independent `LLMClient` abstraction supporting native function/tool calling in Phase 2 (`FakeLLMClient` scripted double for Phase 1 testing)
-- Runtime model selection remains a Phase 2 decision
-- No `.env` files created or committed; runtime credentials must never be hardcoded or committed
-- No network calls in Phase 1; all tools are in-process mock implementations
-- No direct LLM access to `hotels.json`
-- Development tools: AI coding tools (Antigravity/Cline coding assistant and Ponytail engineering-discipline skill) are disclosed separately from temporary helper scripts, which are not AI coding tools
+- **Active runtime provider (Groq)**: `travel_assistant/groq_client.py` -> `GroqChatClient` (`openai/gpt-oss-120b` default, configurable via `GROQ_MODEL`, `groq==1.7.0` Chat Completions API, `temperature=0.0`, `parallel_tool_calls=False`, `max_retries=0` on SDK client, `timeout=60.0`)
+- **Alternative provider (Gemini)**: `travel_assistant/gemini_client.py` -> `GeminiInteractionsClient` (`gemini-4-hydrogen` default, configurable via `GEMINI_MODEL`, `google-genai==3.9.0` stateful Interactions API, `thinking_level="medium"`, `store=True`, `previous_interaction_id`, `types.HttpOptions(timeout=60000)` ms and `interactions.create(timeout=60.0)` s)
+- **Conversation-history difference**: `GroqChatClient` sends the full normalized conversation history (`system`, `user`, `assistant` with `tool_calls`, `tool` with `tool_call_id` + `name` + JSON `content`) on every request without `previous_interaction_id` or delta state; `GeminiInteractionsClient` sends only unsent deltas chained by `previous_interaction_id`. Session isolation across concurrent `SessionState` instances holds for both.
+- **Sequential tool calling**: `openai/gpt-oss-120b` does not support parallel tool calling (`parallel_tool_calls=False`). If any unexpected batch of tool calls arrives, `TravelAgent.run_turn()` executes them sequentially and pairs every `tool_call` with a `role="tool"` result.
+- **Provider exception handling**: Unified `ProviderError` / `ProviderConfigurationError` hierarchy (`GroqProviderError` and `GeminiProviderError`). Both adapters disable conflicting blind retries on timeouts/connections (`APITimeoutError`, `APIConnectionError`, `504` -> `retryable=False`) and authentication/invalid-request errors (`400`/`401`/`403`/`404`/`422`), allowing bounded 2-attempt retries only for `429` (with bounded `Retry-After` support in `GroqChatClient`) and transient `5xx` (excluding `504`).
+- **Native tool execution**: Client-side only; no automatic SDK execution and no Groq built-in tools (`browser_search`, `code_interpreter`) or Gemini Search/Maps/Computer Use tools enabled
+- **Credentials & security**: `GROQ_API_KEY` / `GEMINI_API_KEY` read strictly from `os.environ` (populated optionally from ignored project-local `.env` via `app.load_local_env()` with `override=False`); `.env` is ignored by `.gitignore` and never committed, printed, or logged; no credentials sent to `FakeLLMClient`
+- **Known limitations**: Live authenticated calls require a developer-supplied `GEMINI_API_KEY` and network access; explicit `cachedContents` caching is not supported on `gemini-4-hydrogen`
+- **No direct LLM access to `hotels.json`**: All hotel data flows through `ToolExecutor` -> `mock_tools.py`
+- **Development tools**: AI coding tools and skills (`ponytail`, `gemini-api-dev`) are excluded from git via `.gitignore` and disclosed separately from temporary helper scripts, which are not AI coding tools

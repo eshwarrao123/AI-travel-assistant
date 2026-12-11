@@ -48,19 +48,39 @@ Implement the maintainable, testable Python agent engine, validation, session pr
 
 ---
 
-## Phase 2: LLM Client Integration (Future — Requires Review)
+## Phase 2A: Gemini 4 Hydrogen Interactions API Integration ✓
 ### Objective
-Select runtime LLM provider/model and connect a real `LLMClient` implementation supporting native function calling.
+Integrate Google Gemini Developer API (`gemini-4-hydrogen`) via the official `google-genai` Interactions API without automatic SDK tool execution, keeping the core agent provider-independent.
 
-### Files Expected to Be Created or Modified
-- Runtime provider implementation in `travel_assistant/llm_client.py` (or dedicated provider module)
-- Prompt template / system prompt configuration
-- CLI interactive wiring in `app.py`
+### Completed Files
+- `travel_assistant/gemini_client.py` — `GeminiInteractionsClient` (`gemini-4-hydrogen`, `thinking_level="medium"`, `store=True`, per-session `previous_interaction_id` and message-delta tracking, schema sanitization, typed error mapping)
+- `travel_assistant/llm_client.py` & `travel_assistant/agent.py` — optional `session_id` parameter on `LLMClient.generate()` and single shared `prompts/system_prompt.md` loader
+- `prompts/system_prompt.md` — runtime assistant instructions
+- `app.py` — default interactive CLI wired to `GeminiInteractionsClient.from_env()` (`--demo` retained offline with `FakeLLMClient`)
+- `requirements.txt` (`google-genai==3.9.0`, minimum `2.34.0`) & `README.md`
+- `tests/test_gemini_client.py` — mocked SDK unit tests covering schema conversion, stateful continuations, deltas, multi-session isolation, errors, and no-leakage guarantees
 
-### Prerequisites
-- Phase 1 sign-off
-- Runtime model/provider decision confirmed in `DECISIONS.md`
-- Runtime API configuration provided outside repository (never committed)
+### Completion Conditions
+- All unit tests pass offline with mocked SDK responses (`python -m unittest discover -s tests -v`)
+- Missing `GEMINI_API_KEY` exits cleanly with setup instructions
+- Phase 2A.2 / 2A.3 added centralized `.env` loading (`python-dotenv`, `override=False`), `GEMINI_MODEL` selection, `HttpOptions` millisecond timeout fix (`60000` ms), and `_interactions_errors` exception mapping
+
+---
+
+## Phase 2B: Groq Runtime Adapter & Live Hotel Integration ✓
+### Objective
+Integrate Groq (`openai/gpt-oss-120b` via `groq==1.7.0` Chat Completions) as the active runtime provider while retaining Gemini (`GeminiInteractionsClient`) as an optional alternative and `FakeLLMClient` for offline demos/tests.
+
+### Completed Files
+- `travel_assistant/groq_client.py` — `GroqChatClient` (`openai/gpt-oss-120b`, full normalized history mapping, `to_groq_tool_declarations()`, `parallel_tool_calls=False`, `max_retries=0` SDK config with bounded `429`/`5xx` retries, typed `GroqProviderError` hierarchy)
+- `travel_assistant/llm_client.py` & `travel_assistant/__init__.py` — shared `ProviderError` / `ProviderConfigurationError` base classes and Groq exports
+- `app.py` — `AI_PROVIDER` provider selection (`groq` default, `gemini` alternative) with unified error handling and preserved `--demo` mode
+- `requirements.txt`, `.env.example`, `README.md`, `TRD.md`, `ARCHITECTURE.md`, `TOOL_FLOW.md`, `DECISIONS.md`
+- `tests/test_groq_client.py`, `tests/test_env_configuration.py`, `tests/test_logging_and_cli.py`
+
+### Completion Conditions
+- All unit tests pass offline (`python -m unittest discover -s tests -v`)
+- Live Groq text smoke test (`GROQ_ADAPTER_OK`) and live Scenario 1 tool-calling flow verified through `TravelAgent` + `ToolExecutor`
 
 ---
 

@@ -18,10 +18,12 @@ flowchart TD
         verified["Verified Results Tracker"]
     end
 
-    subgraph LLM["LLM Client Abstraction (llm_client.py)"]
+    subgraph LLM["LLM Client Abstraction (llm_client.py, groq_client.py & gemini_client.py)"]
         direction TB
         iface["LLMClient Interface + Normalized Types"]
-        fake["FakeLLMClient (Phase 1 Test Double)"]
+        groq["GroqChatClient (openai/gpt-oss-120b, Chat Completions)"]
+        gemini["GeminiInteractionsClient (gemini-4-hydrogen, Interactions API)"]
+        fake["FakeLLMClient (Offline / Unit Test Double)"]
     end
 
     subgraph Executor["Deterministic Tool Runtime (tool_executor.py & validation.py)"]
@@ -85,8 +87,11 @@ Tool invocation requested (tool_name, model_arguments)
 
 | Module | Responsibility |
 |--------|---------------|
-| `app.py` | Basic CLI integration entry point (no live LLM wired in Phase 1; `--demo` writes unique per-run logs or explicit `--log-file`) |
-| `travel_assistant/llm_client.py` | Provider-independent dataclasses (`ChatMessage`, `ToolCall`, `ToolResult`, `AssistantResponse`), `LLMClient` interface, and `FakeLLMClient` |
+| `app.py` | Interactive CLI entry point (`AI_PROVIDER=groq` default -> `GroqChatClient`, `AI_PROVIDER=gemini` -> `GeminiInteractionsClient`; `python app.py --demo` -> `FakeLLMClient` with unique per-run logs) |
+| `prompts/system_prompt.md` | Single source of truth for runtime system instructions loaded by `AgentConfig` and `app.py` |
+| `travel_assistant/llm_client.py` | Provider-independent dataclasses (`ChatMessage`, `ToolCall`, `ToolResult`, `AssistantResponse`), `ProviderError` hierarchy, `LLMClient` interface (`session_id` aware), and `FakeLLMClient` |
+| `travel_assistant/groq_client.py` | Active Groq Chat Completions adapter (`openai/gpt-oss-120b`, `groq==1.7.0`, full-history message mapping, `parallel_tool_calls=False`, `max_retries=0` SDK config with bounded `429`/`5xx` retries, typed error handling) |
+| `travel_assistant/gemini_client.py` | Optional Google Gemini Developer API adapter (`gemini-4-hydrogen`, `google-genai==3.9.0` Interactions API, `thinking_level="medium"`, per-session `previous_interaction_id` + message deltas, typed error handling) |
 | `travel_assistant/tool_schemas.py` | Model-facing JSON schemas for the 3 allowed tools only (including optional `max_nightly_budget_inr` on `search_availability`) |
 | `travel_assistant/validation.py` | Deterministic validation for destination, strict ISO dates, stay order, fixture range, integer adults (1–4, rejecting booleans), IDs, and budgets |
 | `travel_assistant/session.py` | In-memory `SessionState`, `SearchRecord` ID provenance, session-unique `tool_call_id_map`, post-search budget filtering, and `HotelVerificationRecord` tracking |
