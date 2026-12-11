@@ -382,9 +382,30 @@ class SessionState:
         self, hotel_id: str, rate_id: str, quote: dict[str, Any]
     ) -> None:
         candidate = self.candidates.get((hotel_id, rate_id))
-        if candidate is not None:
-            candidate.quote = deepcopy(quote)
-            candidate.quote_error = None
+        if candidate is None:
+            return
+        q_hotel_id = quote.get("hotel_id")
+        q_rate_id = quote.get("rate_id")
+        q_check_in = quote.get("check_in")
+        active_record = self.active_search
+        if (
+            (q_hotel_id is not None and q_hotel_id != hotel_id)
+            or (q_rate_id is not None and q_rate_id != rate_id)
+            or (
+                active_record is not None
+                and q_check_in is not None
+                and q_check_in != active_record.check_in
+            )
+        ):
+            self.record_quote_failure(
+                hotel_id,
+                rate_id,
+                "PROVENANCE_ERROR",
+                "Quote payload identifiers do not match the requested hotel, rate, or stay.",
+            )
+            return
+        candidate.quote = deepcopy(quote)
+        candidate.quote_error = None
 
     def record_quote_failure(
         self, hotel_id: str, rate_id: str, code: str, message: str
@@ -398,9 +419,30 @@ class SessionState:
         self, hotel_id: str, rate_id: str, policy: dict[str, Any]
     ) -> None:
         candidate = self.candidates.get((hotel_id, rate_id))
-        if candidate is not None:
-            candidate.policy = deepcopy(policy)
-            candidate.policy_error = None
+        if candidate is None:
+            return
+        p_hotel_id = policy.get("hotel_id")
+        p_rate_id = policy.get("rate_id")
+        p_check_in = policy.get("check_in")
+        active_record = self.active_search
+        if (
+            (p_hotel_id is not None and p_hotel_id != hotel_id)
+            or (p_rate_id is not None and p_rate_id != rate_id)
+            or (
+                active_record is not None
+                and p_check_in is not None
+                and p_check_in != active_record.check_in
+            )
+        ):
+            self.record_policy_failure(
+                hotel_id,
+                rate_id,
+                "PROVENANCE_ERROR",
+                "Cancellation policy payload identifiers do not match the requested hotel, rate, or stay.",
+            )
+            return
+        candidate.policy = deepcopy(policy)
+        candidate.policy_error = None
 
     def record_policy_failure(
         self, hotel_id: str, rate_id: str, code: str, message: str
@@ -412,6 +454,26 @@ class SessionState:
 
     def get_verified_recommendations(self) -> list[HotelVerificationRecord]:
         return [c for c in self.candidates.values() if c.is_verified]
+
+    def get_incomplete_candidates(self) -> list[HotelVerificationRecord]:
+        """Return budget-qualified candidates missing a paired quote or policy attempt."""
+        return [
+            c
+            for c in self.candidates.values()
+            if c.budget_qualified
+            and (
+                (c.is_quoted and not c.has_policy and c.policy_error is None)
+                or (c.has_policy and not c.is_quoted and c.quote_error is None)
+            )
+        ]
+
+    def get_policy_failed_candidates(self) -> list[HotelVerificationRecord]:
+        """Return budget-qualified candidates whose cancellation policy lookup failed."""
+        return [
+            c
+            for c in self.candidates.values()
+            if c.budget_qualified and c.policy_error is not None
+        ]
 
     def get_budget_qualified_candidates(self) -> list[HotelVerificationRecord]:
         return [c for c in self.candidates.values() if c.budget_qualified]

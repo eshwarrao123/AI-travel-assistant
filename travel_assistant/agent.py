@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from travel_assistant.llm_client import ChatMessage, LLMClient, ToolCall, ToolResult
+from travel_assistant.output import format_session_summary
 from travel_assistant.session import HotelVerificationRecord, SessionState
 from travel_assistant.tool_executor import ToolExecutor
 from travel_assistant.tool_schemas import get_tool_schemas
@@ -42,6 +43,7 @@ class AgentConfig:
     max_tool_rounds: int = 8
     max_tool_calls: int = 12
     system_prompt: str = field(default_factory=load_system_prompt)
+    request_missing_verification: bool = False
 
     def __post_init__(self) -> None:
         if self.max_tool_rounds < 1:
@@ -94,6 +96,58 @@ class TravelAgent:
             )
         return normalized
 
+    @staticmethod
+    def _build_missing_verification_prompt(
+        incomplete: list[HotelVerificationRecord],
+    ) -> str:
+        """Build a bounded internal prompt asking the model to fetch missing paired tools."""
+        missing_items: list[str] = []
+        for cand in incomplete:
+            if cand.is_quoted and not cand.has_policy and cand.policy_error is None:
+                missing_items.append(
+                    f"get_cancellation_policy for hotel_id={cand.hotel_id}, rate_id={cand.rate_id}"
+                )
+            elif cand.has_policy and not cand.is_quoted and cand.quote_error is None:
+                missing_items.append(
+                    f"calculate_quote for hotel_id={cand.hotel_id}, rate_id={cand.rate_id}"
+                )
+        joined = "; ".join(missing_items)
+        return (
+            "Verification incomplete: before finalizing recommendations, every quoted "
+            "option must also have its own cancellation policy retrieved using its exact "
+            f"(hotel_id, rate_id) pair. Missing tool call(s): {joined}. "
+            "Do not reuse another hotel's policy."
+        )
+
+    def _build_grounded_verification_fallback(
+        self,
+        incomplete: list[HotelVerificationRecord],
+        policy_failed: list[HotelVerificationRecord],
+    ) -> str:
+        """Render strictly verified results when one or more candidates lack complete verification."""
+        issues: list[str] = []
+        for cand in incomplete:
+            if cand.is_quoted and not cand.has_policy:
+                issues.append(
+                    f"{cand.hotel_name} ({cand.hotel_id} / {cand.rate_id}): cancellation policy was not retrieved"
+                )
+            elif cand.has_policy and not cand.is_quoted:
+                issues.append(
+                    f"{cand.hotel_name} ({cand.hotel_id} / {cand.rate_id}): stay quote was not retrieved"
+                )
+        for cand in policy_failed:
+            code = cand.policy_error["code"] if cand.policy_error else "ERROR"
+            issues.append(
+                f"{cand.hotel_name} ({cand.hotel_id} / {cand.rate_id}): cancellation policy unavailable ({code})"
+            )
+        header = (
+            "Verified recommendations only include hotels with both a completed quote and a "
+            "completed cancellation policy for the exact hotel/rate pair. Unverified or failed "
+            "options are excluded from verified recommendations and their missing details are not "
+            "inferred (" + "; ".join(issues) + ")."
+        )
+        return f"{header}\n\n{format_session_summary(self.session)}"
+
     def run_turn(self, user_message: str) -> AgentTurnResult:
         """Process one user message through bounded LLM <-> tool-executor rounds."""
         self.session.messages.append(ChatMessage(role="user", content=user_message))
@@ -131,21 +185,50 @@ class TravelAgent:
 
         turn_tool_results: list[ToolResult] = []
         calls_executed = 0
+        nudged_for_verification = False
+        pending_nudge_message: ChatMessage | None = None
 
         for round_index in range(1, self.config.max_tool_rounds + 1):
+            request_messages = list(self.session.messages)
+            if pending_nudge_message is not None:
+                request_messages.append(pending_nudge_message)
+                pending_nudge_message = None
+
             assistant_response = self.llm_client.generate(
-                messages=list(self.session.messages),
+                messages=request_messages,
                 tool_schemas=get_tool_schemas(),
                 system_prompt=self.config.system_prompt,
                 session_id=self.session.session_id,
             )
 
             if not assistant_response.has_tool_calls:
+                incomplete = self.session.get_incomplete_candidates()
+                policy_failed = self.session.get_policy_failed_candidates()
+                if (
+                    self.config.request_missing_verification
+                    and incomplete
+                    and not nudged_for_verification
+                    and round_index < self.config.max_tool_rounds
+                    and calls_executed < self.config.max_tool_calls
+                ):
+                    nudged_for_verification = True
+                    pending_nudge_message = ChatMessage(
+                        role="user",
+                        content=self._build_missing_verification_prompt(incomplete),
+                    )
+                    continue
+
+                response_text = assistant_response.text
+                if incomplete or policy_failed:
+                    response_text = self._build_grounded_verification_fallback(
+                        incomplete, policy_failed
+                    )
+
                 self.session.messages.append(
-                    ChatMessage(role="assistant", content=assistant_response.text)
+                    ChatMessage(role="assistant", content=response_text)
                 )
                 return AgentTurnResult(
-                    response_text=assistant_response.text,
+                    response_text=response_text,
                     tool_results=turn_tool_results,
                     verified_recommendations=self.session.get_verified_recommendations(),
                     rounds_used=round_index,

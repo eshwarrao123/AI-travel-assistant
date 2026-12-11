@@ -1,0 +1,456 @@
+{
+  "scenario_number": 1,
+  "scenario_slug": "scenario_01_complete_goa",
+  "scenario_name": "Scenario 1 — Complete Goa Request",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "session_id": "scenario_01_complete_goa-20261211T112440Z",
+  "started_at": "2026-12-11T11:24:40.482490+00:00",
+  "completed_at": "2026-12-11T11:25:01.452227+00:00",
+  "elapsed_seconds": 20.969,
+  "outcome": "completed",
+  "error": null,
+  "retained_session_state": {
+    "destination": "Goa",
+    "check_in": "2027-01-12",
+    "check_out": "2027-01-14",
+    "adults": 2,
+    "nightly_budget_inr": 6000
+  },
+  "turns": [
+    {
+      "turn_number": 1,
+      "user_message": "Find a hotel in Goa for two adults from 12-14 January 2027, under INR 6,000 per night. Tell me the total price and whether I can cancel.",
+      "assistant_response": "**Hotel Options for Goa (2 adults, 12 Jan – 14 Jan 2027, nightly budget ≤ ₹6,000)**  \n\n| Hotel | Nightly Rate (INR) | Nights | Room Sub‑total (INR) | Tax (INR) | Booking Fee (INR) | **Total Stay (INR)** | Cancellation |\n|-------|-------------------|--------|----------------------|----------|-------------------|----------------------|--------------|\n| Palm Grove Stay | 4,500 | 2 | 9,000 | 1,080 | 200 | **10,280** | Free cancellation until **9 Jan 2027 18:00 IST** (full refund). After that the total is forfeited. |\n| Old Quarter Rooms | 3,800 | 2 | 7,600 | 912 | 200 | **8,712** | **Non‑refundable** – any cancellation forfeits the full quoted total. |\n\n*The nightly budget of ₹6,000 applies to the room rate before taxes and fees, as assumed by the search.*",
+      "rounds_used": 6,
+      "hit_execution_limit": false,
+      "elapsed_seconds": 20.535,
+      "tool_results": [
+        {
+          "call_id": "fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a",
+          "original_call_id": "fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a",
+          "tool_name": "search_availability",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "search_id": "search-1",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "raw_result_count": 3,
+            "nightly_budget_inr": 6000,
+            "over_budget_count": 1,
+            "results": [
+              {
+                "hotel_id": "GOA-101",
+                "rate_id": "GOA-101-FLEX",
+                "name": "Palm Grove Stay",
+                "destination": "Goa",
+                "nightly_rate_inr": 4500,
+                "max_adults": 2
+              },
+              {
+                "hotel_id": "GOA-103",
+                "rate_id": "GOA-103-SAVER",
+                "name": "Old Quarter Rooms",
+                "destination": "Goa",
+                "nightly_rate_inr": 3800,
+                "max_adults": 2
+              }
+            ],
+            "cache_reused": false,
+            "budget_assumption": "Nightly budget refers to the room price per night before taxes and fees."
+          }
+        },
+        {
+          "call_id": "fc_682f9dcb-946b-4962-876c-5c1d4f549fe8",
+          "original_call_id": "fc_682f9dcb-946b-4962-876c-5c1d4f549fe8",
+          "tool_name": "calculate_quote",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX",
+            "hotel_name": "Palm Grove Stay",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "rooms": 1,
+            "nights": 2,
+            "nightly_rate_inr": 4500,
+            "room_subtotal_inr": 9000,
+            "tax_inr": 1080,
+            "booking_fee_inr": 200,
+            "total_inr": 10280
+          }
+        },
+        {
+          "call_id": "fc_928db95b-6b6b-479a-b586-e0fe242131fa",
+          "original_call_id": "fc_928db95b-6b6b-479a-b586-e0fe242131fa",
+          "tool_name": "calculate_quote",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-103",
+            "rate_id": "GOA-103-SAVER",
+            "hotel_name": "Old Quarter Rooms",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "rooms": 1,
+            "nights": 2,
+            "nightly_rate_inr": 3800,
+            "room_subtotal_inr": 7600,
+            "tax_inr": 912,
+            "booking_fee_inr": 200,
+            "total_inr": 8712
+          }
+        },
+        {
+          "call_id": "fc_5506b785-7094-445c-bd99-b13ad6082702",
+          "original_call_id": "fc_5506b785-7094-445c-bd99-b13ad6082702",
+          "tool_name": "get_cancellation_policy",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX",
+            "check_in": "2027-01-12",
+            "timezone": "Asia/Kolkata",
+            "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+            "policy": "Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+          }
+        },
+        {
+          "call_id": "fc_0681cf0e-632c-44a9-9efb-94263186563e",
+          "original_call_id": "fc_0681cf0e-632c-44a9-9efb-94263186563e",
+          "tool_name": "get_cancellation_policy",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-103",
+            "rate_id": "GOA-103-SAVER",
+            "check_in": "2027-01-12",
+            "timezone": "Asia/Kolkata",
+            "free_cancellation_deadline": null,
+            "policy": "This rate is non-refundable. Cancellation forfeits the full quoted total."
+          }
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Find a hotel in Goa for two adults from 12-14 January 2027, under INR 6,000 per night. Tell me the total price and whether I can cancel."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a",
+          "original_call_id": "fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a",
+          "name": "search_availability",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "destination": "Goa",
+            "max_nightly_budget_inr": 6000
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a\", \"tool_name\": \"search_availability\", \"ok\": true, \"attempts\": 1, \"data\": {\"search_id\": \"search-1\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"raw_result_count\": 3, \"nightly_budget_inr\": 6000, \"over_budget_count\": 1, \"results\": [{\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"name\": \"Palm Grove Stay\", \"destination\": \"Goa\", \"nightly_rate_inr\": 4500, \"max_adults\": 2}, {\"hotel_id\": \"GOA-103\", \"rate_id\": \"GOA-103-SAVER\", \"name\": \"Old Quarter Rooms\", \"destination\": \"Goa\", \"nightly_rate_inr\": 3800, \"max_adults\": 2}], \"cache_reused\": false, \"budget_assumption\": \"Nightly budget refers to the room price per night before taxes and fees.\"}, \"original_call_id\": \"fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a\"}",
+      "tool_result": {
+        "call_id": "fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a",
+        "tool_name": "search_availability",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "search_id": "search-1",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "raw_result_count": 3,
+          "nightly_budget_inr": 6000,
+          "over_budget_count": 1,
+          "results": [
+            {
+              "hotel_id": "GOA-101",
+              "rate_id": "GOA-101-FLEX",
+              "name": "Palm Grove Stay",
+              "destination": "Goa",
+              "nightly_rate_inr": 4500,
+              "max_adults": 2
+            },
+            {
+              "hotel_id": "GOA-103",
+              "rate_id": "GOA-103-SAVER",
+              "name": "Old Quarter Rooms",
+              "destination": "Goa",
+              "nightly_rate_inr": 3800,
+              "max_adults": 2
+            }
+          ],
+          "cache_reused": false,
+          "budget_assumption": "Nightly budget refers to the room price per night before taxes and fees."
+        },
+        "original_call_id": "fc_5ae3b2af-f46e-4efe-997c-cc28005ad17a"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_682f9dcb-946b-4962-876c-5c1d4f549fe8",
+          "original_call_id": "fc_682f9dcb-946b-4962-876c-5c1d4f549fe8",
+          "name": "calculate_quote",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_682f9dcb-946b-4962-876c-5c1d4f549fe8\", \"tool_name\": \"calculate_quote\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"hotel_name\": \"Palm Grove Stay\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"rooms\": 1, \"nights\": 2, \"nightly_rate_inr\": 4500, \"room_subtotal_inr\": 9000, \"tax_inr\": 1080, \"booking_fee_inr\": 200, \"total_inr\": 10280}, \"original_call_id\": \"fc_682f9dcb-946b-4962-876c-5c1d4f549fe8\"}",
+      "tool_result": {
+        "call_id": "fc_682f9dcb-946b-4962-876c-5c1d4f549fe8",
+        "tool_name": "calculate_quote",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-101",
+          "rate_id": "GOA-101-FLEX",
+          "hotel_name": "Palm Grove Stay",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "rooms": 1,
+          "nights": 2,
+          "nightly_rate_inr": 4500,
+          "room_subtotal_inr": 9000,
+          "tax_inr": 1080,
+          "booking_fee_inr": 200,
+          "total_inr": 10280
+        },
+        "original_call_id": "fc_682f9dcb-946b-4962-876c-5c1d4f549fe8"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_928db95b-6b6b-479a-b586-e0fe242131fa",
+          "original_call_id": "fc_928db95b-6b6b-479a-b586-e0fe242131fa",
+          "name": "calculate_quote",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "hotel_id": "GOA-103",
+            "rate_id": "GOA-103-SAVER"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_928db95b-6b6b-479a-b586-e0fe242131fa\", \"tool_name\": \"calculate_quote\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-103\", \"rate_id\": \"GOA-103-SAVER\", \"hotel_name\": \"Old Quarter Rooms\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"rooms\": 1, \"nights\": 2, \"nightly_rate_inr\": 3800, \"room_subtotal_inr\": 7600, \"tax_inr\": 912, \"booking_fee_inr\": 200, \"total_inr\": 8712}, \"original_call_id\": \"fc_928db95b-6b6b-479a-b586-e0fe242131fa\"}",
+      "tool_result": {
+        "call_id": "fc_928db95b-6b6b-479a-b586-e0fe242131fa",
+        "tool_name": "calculate_quote",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-103",
+          "rate_id": "GOA-103-SAVER",
+          "hotel_name": "Old Quarter Rooms",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "rooms": 1,
+          "nights": 2,
+          "nightly_rate_inr": 3800,
+          "room_subtotal_inr": 7600,
+          "tax_inr": 912,
+          "booking_fee_inr": 200,
+          "total_inr": 8712
+        },
+        "original_call_id": "fc_928db95b-6b6b-479a-b586-e0fe242131fa"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_5506b785-7094-445c-bd99-b13ad6082702",
+          "original_call_id": "fc_5506b785-7094-445c-bd99-b13ad6082702",
+          "name": "get_cancellation_policy",
+          "arguments": {
+            "check_in": "2027-01-12",
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_5506b785-7094-445c-bd99-b13ad6082702\", \"tool_name\": \"get_cancellation_policy\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"check_in\": \"2027-01-12\", \"timezone\": \"Asia/Kolkata\", \"free_cancellation_deadline\": \"2027-01-09T18:00:00+05:30\", \"policy\": \"Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total.\"}, \"original_call_id\": \"fc_5506b785-7094-445c-bd99-b13ad6082702\"}",
+      "tool_result": {
+        "call_id": "fc_5506b785-7094-445c-bd99-b13ad6082702",
+        "tool_name": "get_cancellation_policy",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-101",
+          "rate_id": "GOA-101-FLEX",
+          "check_in": "2027-01-12",
+          "timezone": "Asia/Kolkata",
+          "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+          "policy": "Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+        },
+        "original_call_id": "fc_5506b785-7094-445c-bd99-b13ad6082702"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_0681cf0e-632c-44a9-9efb-94263186563e",
+          "original_call_id": "fc_0681cf0e-632c-44a9-9efb-94263186563e",
+          "name": "get_cancellation_policy",
+          "arguments": {
+            "check_in": "2027-01-12",
+            "hotel_id": "GOA-103",
+            "rate_id": "GOA-103-SAVER"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_0681cf0e-632c-44a9-9efb-94263186563e\", \"tool_name\": \"get_cancellation_policy\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-103\", \"rate_id\": \"GOA-103-SAVER\", \"check_in\": \"2027-01-12\", \"timezone\": \"Asia/Kolkata\", \"free_cancellation_deadline\": null, \"policy\": \"This rate is non-refundable. Cancellation forfeits the full quoted total.\"}, \"original_call_id\": \"fc_0681cf0e-632c-44a9-9efb-94263186563e\"}",
+      "tool_result": {
+        "call_id": "fc_0681cf0e-632c-44a9-9efb-94263186563e",
+        "tool_name": "get_cancellation_policy",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-103",
+          "rate_id": "GOA-103-SAVER",
+          "check_in": "2027-01-12",
+          "timezone": "Asia/Kolkata",
+          "free_cancellation_deadline": null,
+          "policy": "This rate is non-refundable. Cancellation forfeits the full quoted total."
+        },
+        "original_call_id": "fc_0681cf0e-632c-44a9-9efb-94263186563e"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "**Hotel Options for Goa (2 adults, 12 Jan – 14 Jan 2027, nightly budget ≤ ₹6,000)**  \n\n| Hotel | Nightly Rate (INR) | Nights | Room Sub‑total (INR) | Tax (INR) | Booking Fee (INR) | **Total Stay (INR)** | Cancellation |\n|-------|-------------------|--------|----------------------|----------|-------------------|----------------------|--------------|\n| Palm Grove Stay | 4,500 | 2 | 9,000 | 1,080 | 200 | **10,280** | Free cancellation until **9 Jan 2027 18:00 IST** (full refund). After that the total is forfeited. |\n| Old Quarter Rooms | 3,800 | 2 | 7,600 | 912 | 200 | **8,712** | **Non‑refundable** – any cancellation forfeits the full quoted total. |\n\n*The nightly budget of ₹6,000 applies to the room rate before taxes and fees, as assumed by the search.*"
+    }
+  ],
+  "verified_recommendations": [
+    {
+      "hotel_id": "GOA-101",
+      "rate_id": "GOA-101-FLEX",
+      "hotel_name": "Palm Grove Stay",
+      "destination": "Goa",
+      "nightly_rate_inr": 4500,
+      "budget_qualified": true,
+      "quote": {
+        "hotel_id": "GOA-101",
+        "rate_id": "GOA-101-FLEX",
+        "hotel_name": "Palm Grove Stay",
+        "currency": "INR",
+        "check_in": "2027-01-12",
+        "check_out": "2027-01-14",
+        "adults": 2,
+        "rooms": 1,
+        "nights": 2,
+        "nightly_rate_inr": 4500,
+        "room_subtotal_inr": 9000,
+        "tax_inr": 1080,
+        "booking_fee_inr": 200,
+        "total_inr": 10280
+      },
+      "quote_error": null,
+      "policy": {
+        "hotel_id": "GOA-101",
+        "rate_id": "GOA-101-FLEX",
+        "check_in": "2027-01-12",
+        "timezone": "Asia/Kolkata",
+        "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+        "policy": "Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+      },
+      "policy_error": null
+    },
+    {
+      "hotel_id": "GOA-103",
+      "rate_id": "GOA-103-SAVER",
+      "hotel_name": "Old Quarter Rooms",
+      "destination": "Goa",
+      "nightly_rate_inr": 3800,
+      "budget_qualified": true,
+      "quote": {
+        "hotel_id": "GOA-103",
+        "rate_id": "GOA-103-SAVER",
+        "hotel_name": "Old Quarter Rooms",
+        "currency": "INR",
+        "check_in": "2027-01-12",
+        "check_out": "2027-01-14",
+        "adults": 2,
+        "rooms": 1,
+        "nights": 2,
+        "nightly_rate_inr": 3800,
+        "room_subtotal_inr": 7600,
+        "tax_inr": 912,
+        "booking_fee_inr": 200,
+        "total_inr": 8712
+      },
+      "quote_error": null,
+      "policy": {
+        "hotel_id": "GOA-103",
+        "rate_id": "GOA-103-SAVER",
+        "check_in": "2027-01-12",
+        "timezone": "Asia/Kolkata",
+        "free_cancellation_deadline": null,
+        "policy": "This rate is non-refundable. Cancellation forfeits the full quoted total."
+      },
+      "policy_error": null
+    }
+  ],
+  "tool_log_path": "artifacts/tool_logs/scenario_01_complete_goa.jsonl",
+  "tool_log_record_count": 5
+}

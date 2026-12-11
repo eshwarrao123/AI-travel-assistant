@@ -1,0 +1,486 @@
+{
+  "scenario_number": 2,
+  "scenario_slug": "scenario_02_missing_dates",
+  "scenario_name": "Scenario 2 — Missing Information and Follow-up",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "session_id": "scenario_02_missing_dates-20261211T112536Z",
+  "started_at": "2026-12-11T11:25:36.458293+00:00",
+  "completed_at": "2026-12-11T11:26:06.103937+00:00",
+  "elapsed_seconds": 29.646,
+  "outcome": "completed",
+  "error": null,
+  "retained_session_state": {
+    "destination": "Goa",
+    "check_in": "2027-01-12",
+    "check_out": "2027-01-14",
+    "adults": 2,
+    "nightly_budget_inr": null
+  },
+  "turns": [
+    {
+      "turn_number": 1,
+      "user_message": "Find a hotel in Goa for two adults.",
+      "assistant_response": "Sure! To look up available hotels, I’ll need the dates of your stay.\n\nCould you let me know your **check‑in** and **check‑out** dates (within 10 January 2027 to 31 January 2027)?",
+      "rounds_used": 1,
+      "hit_execution_limit": false,
+      "elapsed_seconds": 0.689,
+      "tool_results": []
+    },
+    {
+      "turn_number": 2,
+      "user_message": "12 to 14 January 2027.",
+      "assistant_response": "Here are the single‑room options that are currently available for **2 adults** in **Goa** from **12 January 2027 (check‑in)** to **14 January 2027 (check‑out)** (2 nights).  \n\n---\n\n### 1. Palm Grove Stay  \n- **Nightly room rate:** ₹4,500 (before taxes & fees)  \n- **Nights:** 2 → **Room subtotal:** ₹9,000  \n- **Tax (12 %):** ₹1,080  \n- **Booking fee:** ₹200  \n- **Full stay total:** **₹10,280**  \n\n- **Cancellation policy (Asia/Kolkata):** Free cancellation until **09 January 2027 18:00 IST**. Cancel after this deadline and the full quoted total is forfeited.  \n\n---\n\n### 2. Seabreeze Retreat  \n- **Nightly room rate:** ₹6,200 (before taxes & fees)  \n- **Nights:** 2 → **Room subtotal:** ₹12,400  \n- **Tax (12 %):** ₹1,488  \n- **Booking fee:** ₹200  \n- **Full stay total:** **₹14,088**  \n\n- **Cancellation policy (Asia/Kolkata):** Free cancellation until **05 January 2027 18:00 IST**. Cancel after this deadline and the full quoted total is forfeited.  \n\n---\n\n### 3. Old Quarter Rooms  \n*(details not yet retrieved – you can let me know if you’d like a quote for this property as well, or if you have a nightly budget you’d like to apply, and I’ll filter accordingly.)*  \n\n---\n\n**What would you like to do next?**  \n\n- I can provide the full quote and cancellation details for **Old Quarter Rooms** as well.  \n- If you have a maximum nightly budget, let me know and I’ll filter the results accordingly.  \n- Or let me know which of the above options you’d like more information about (e.g., amenities, location).",
+      "rounds_used": 6,
+      "hit_execution_limit": false,
+      "elapsed_seconds": 28.763,
+      "tool_results": [
+        {
+          "call_id": "fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa",
+          "original_call_id": "fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa",
+          "tool_name": "search_availability",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "search_id": "search-1",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "raw_result_count": 3,
+            "nightly_budget_inr": null,
+            "over_budget_count": 0,
+            "results": [
+              {
+                "hotel_id": "GOA-101",
+                "rate_id": "GOA-101-FLEX",
+                "name": "Palm Grove Stay",
+                "destination": "Goa",
+                "nightly_rate_inr": 4500,
+                "max_adults": 2
+              },
+              {
+                "hotel_id": "GOA-102",
+                "rate_id": "GOA-102-FLEX",
+                "name": "Seabreeze Retreat",
+                "destination": "Goa",
+                "nightly_rate_inr": 6200,
+                "max_adults": 3
+              },
+              {
+                "hotel_id": "GOA-103",
+                "rate_id": "GOA-103-SAVER",
+                "name": "Old Quarter Rooms",
+                "destination": "Goa",
+                "nightly_rate_inr": 3800,
+                "max_adults": 2
+              }
+            ],
+            "cache_reused": false
+          }
+        },
+        {
+          "call_id": "fc_90265e52-2cf4-4711-8e09-41dd93e7e17b",
+          "original_call_id": "fc_90265e52-2cf4-4711-8e09-41dd93e7e17b",
+          "tool_name": "calculate_quote",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX",
+            "hotel_name": "Palm Grove Stay",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "rooms": 1,
+            "nights": 2,
+            "nightly_rate_inr": 4500,
+            "room_subtotal_inr": 9000,
+            "tax_inr": 1080,
+            "booking_fee_inr": 200,
+            "total_inr": 10280
+          }
+        },
+        {
+          "call_id": "fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb",
+          "original_call_id": "fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb",
+          "tool_name": "get_cancellation_policy",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX",
+            "check_in": "2027-01-12",
+            "timezone": "Asia/Kolkata",
+            "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+            "policy": "Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+          }
+        },
+        {
+          "call_id": "fc_dc846536-2248-4af2-ae8e-97d1d92c9137",
+          "original_call_id": "fc_dc846536-2248-4af2-ae8e-97d1d92c9137",
+          "tool_name": "calculate_quote",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-102",
+            "rate_id": "GOA-102-FLEX",
+            "hotel_name": "Seabreeze Retreat",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "rooms": 1,
+            "nights": 2,
+            "nightly_rate_inr": 6200,
+            "room_subtotal_inr": 12400,
+            "tax_inr": 1488,
+            "booking_fee_inr": 200,
+            "total_inr": 14088
+          }
+        },
+        {
+          "call_id": "fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c",
+          "original_call_id": "fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c",
+          "tool_name": "get_cancellation_policy",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "hotel_id": "GOA-102",
+            "rate_id": "GOA-102-FLEX",
+            "check_in": "2027-01-12",
+            "timezone": "Asia/Kolkata",
+            "free_cancellation_deadline": "2027-01-05T18:00:00+05:30",
+            "policy": "Cancel at or before 2027-01-05T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+          }
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Find a hotel in Goa for two adults."
+    },
+    {
+      "role": "assistant",
+      "content": "Sure! To look up available hotels, I’ll need the dates of your stay.\n\nCould you let me know your **check‑in** and **check‑out** dates (within 10 January 2027 to 31 January 2027)?"
+    },
+    {
+      "role": "user",
+      "content": "12 to 14 January 2027."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa",
+          "original_call_id": "fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa",
+          "name": "search_availability",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "destination": "Goa"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa\", \"tool_name\": \"search_availability\", \"ok\": true, \"attempts\": 1, \"data\": {\"search_id\": \"search-1\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"raw_result_count\": 3, \"nightly_budget_inr\": null, \"over_budget_count\": 0, \"results\": [{\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"name\": \"Palm Grove Stay\", \"destination\": \"Goa\", \"nightly_rate_inr\": 4500, \"max_adults\": 2}, {\"hotel_id\": \"GOA-102\", \"rate_id\": \"GOA-102-FLEX\", \"name\": \"Seabreeze Retreat\", \"destination\": \"Goa\", \"nightly_rate_inr\": 6200, \"max_adults\": 3}, {\"hotel_id\": \"GOA-103\", \"rate_id\": \"GOA-103-SAVER\", \"name\": \"Old Quarter Rooms\", \"destination\": \"Goa\", \"nightly_rate_inr\": 3800, \"max_adults\": 2}], \"cache_reused\": false}, \"original_call_id\": \"fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa\"}",
+      "tool_result": {
+        "call_id": "fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa",
+        "tool_name": "search_availability",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "search_id": "search-1",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "raw_result_count": 3,
+          "nightly_budget_inr": null,
+          "over_budget_count": 0,
+          "results": [
+            {
+              "hotel_id": "GOA-101",
+              "rate_id": "GOA-101-FLEX",
+              "name": "Palm Grove Stay",
+              "destination": "Goa",
+              "nightly_rate_inr": 4500,
+              "max_adults": 2
+            },
+            {
+              "hotel_id": "GOA-102",
+              "rate_id": "GOA-102-FLEX",
+              "name": "Seabreeze Retreat",
+              "destination": "Goa",
+              "nightly_rate_inr": 6200,
+              "max_adults": 3
+            },
+            {
+              "hotel_id": "GOA-103",
+              "rate_id": "GOA-103-SAVER",
+              "name": "Old Quarter Rooms",
+              "destination": "Goa",
+              "nightly_rate_inr": 3800,
+              "max_adults": 2
+            }
+          ],
+          "cache_reused": false
+        },
+        "original_call_id": "fc_7e86dcca-bb49-4a00-a106-04a72cfb19fa"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_90265e52-2cf4-4711-8e09-41dd93e7e17b",
+          "original_call_id": "fc_90265e52-2cf4-4711-8e09-41dd93e7e17b",
+          "name": "calculate_quote",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_90265e52-2cf4-4711-8e09-41dd93e7e17b\", \"tool_name\": \"calculate_quote\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"hotel_name\": \"Palm Grove Stay\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"rooms\": 1, \"nights\": 2, \"nightly_rate_inr\": 4500, \"room_subtotal_inr\": 9000, \"tax_inr\": 1080, \"booking_fee_inr\": 200, \"total_inr\": 10280}, \"original_call_id\": \"fc_90265e52-2cf4-4711-8e09-41dd93e7e17b\"}",
+      "tool_result": {
+        "call_id": "fc_90265e52-2cf4-4711-8e09-41dd93e7e17b",
+        "tool_name": "calculate_quote",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-101",
+          "rate_id": "GOA-101-FLEX",
+          "hotel_name": "Palm Grove Stay",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "rooms": 1,
+          "nights": 2,
+          "nightly_rate_inr": 4500,
+          "room_subtotal_inr": 9000,
+          "tax_inr": 1080,
+          "booking_fee_inr": 200,
+          "total_inr": 10280
+        },
+        "original_call_id": "fc_90265e52-2cf4-4711-8e09-41dd93e7e17b"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb",
+          "original_call_id": "fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb",
+          "name": "get_cancellation_policy",
+          "arguments": {
+            "check_in": "2027-01-12",
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb\", \"tool_name\": \"get_cancellation_policy\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"check_in\": \"2027-01-12\", \"timezone\": \"Asia/Kolkata\", \"free_cancellation_deadline\": \"2027-01-09T18:00:00+05:30\", \"policy\": \"Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total.\"}, \"original_call_id\": \"fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb\"}",
+      "tool_result": {
+        "call_id": "fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb",
+        "tool_name": "get_cancellation_policy",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-101",
+          "rate_id": "GOA-101-FLEX",
+          "check_in": "2027-01-12",
+          "timezone": "Asia/Kolkata",
+          "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+          "policy": "Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+        },
+        "original_call_id": "fc_e4ee22ca-6819-44c4-8bd4-49e86007e4bb"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_dc846536-2248-4af2-ae8e-97d1d92c9137",
+          "original_call_id": "fc_dc846536-2248-4af2-ae8e-97d1d92c9137",
+          "name": "calculate_quote",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "hotel_id": "GOA-102",
+            "rate_id": "GOA-102-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_dc846536-2248-4af2-ae8e-97d1d92c9137\", \"tool_name\": \"calculate_quote\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-102\", \"rate_id\": \"GOA-102-FLEX\", \"hotel_name\": \"Seabreeze Retreat\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"rooms\": 1, \"nights\": 2, \"nightly_rate_inr\": 6200, \"room_subtotal_inr\": 12400, \"tax_inr\": 1488, \"booking_fee_inr\": 200, \"total_inr\": 14088}, \"original_call_id\": \"fc_dc846536-2248-4af2-ae8e-97d1d92c9137\"}",
+      "tool_result": {
+        "call_id": "fc_dc846536-2248-4af2-ae8e-97d1d92c9137",
+        "tool_name": "calculate_quote",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-102",
+          "rate_id": "GOA-102-FLEX",
+          "hotel_name": "Seabreeze Retreat",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "rooms": 1,
+          "nights": 2,
+          "nightly_rate_inr": 6200,
+          "room_subtotal_inr": 12400,
+          "tax_inr": 1488,
+          "booking_fee_inr": 200,
+          "total_inr": 14088
+        },
+        "original_call_id": "fc_dc846536-2248-4af2-ae8e-97d1d92c9137"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c",
+          "original_call_id": "fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c",
+          "name": "get_cancellation_policy",
+          "arguments": {
+            "check_in": "2027-01-12",
+            "hotel_id": "GOA-102",
+            "rate_id": "GOA-102-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c\", \"tool_name\": \"get_cancellation_policy\", \"ok\": true, \"attempts\": 1, \"data\": {\"hotel_id\": \"GOA-102\", \"rate_id\": \"GOA-102-FLEX\", \"check_in\": \"2027-01-12\", \"timezone\": \"Asia/Kolkata\", \"free_cancellation_deadline\": \"2027-01-05T18:00:00+05:30\", \"policy\": \"Cancel at or before 2027-01-05T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total.\"}, \"original_call_id\": \"fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c\"}",
+      "tool_result": {
+        "call_id": "fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c",
+        "tool_name": "get_cancellation_policy",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "hotel_id": "GOA-102",
+          "rate_id": "GOA-102-FLEX",
+          "check_in": "2027-01-12",
+          "timezone": "Asia/Kolkata",
+          "free_cancellation_deadline": "2027-01-05T18:00:00+05:30",
+          "policy": "Cancel at or before 2027-01-05T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+        },
+        "original_call_id": "fc_506dcb08-e1b0-47d3-ac2a-8f1fbc300c2c"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "Here are the single‑room options that are currently available for **2 adults** in **Goa** from **12 January 2027 (check‑in)** to **14 January 2027 (check‑out)** (2 nights).  \n\n---\n\n### 1. Palm Grove Stay  \n- **Nightly room rate:** ₹4,500 (before taxes & fees)  \n- **Nights:** 2 → **Room subtotal:** ₹9,000  \n- **Tax (12 %):** ₹1,080  \n- **Booking fee:** ₹200  \n- **Full stay total:** **₹10,280**  \n\n- **Cancellation policy (Asia/Kolkata):** Free cancellation until **09 January 2027 18:00 IST**. Cancel after this deadline and the full quoted total is forfeited.  \n\n---\n\n### 2. Seabreeze Retreat  \n- **Nightly room rate:** ₹6,200 (before taxes & fees)  \n- **Nights:** 2 → **Room subtotal:** ₹12,400  \n- **Tax (12 %):** ₹1,488  \n- **Booking fee:** ₹200  \n- **Full stay total:** **₹14,088**  \n\n- **Cancellation policy (Asia/Kolkata):** Free cancellation until **05 January 2027 18:00 IST**. Cancel after this deadline and the full quoted total is forfeited.  \n\n---\n\n### 3. Old Quarter Rooms  \n*(details not yet retrieved – you can let me know if you’d like a quote for this property as well, or if you have a nightly budget you’d like to apply, and I’ll filter accordingly.)*  \n\n---\n\n**What would you like to do next?**  \n\n- I can provide the full quote and cancellation details for **Old Quarter Rooms** as well.  \n- If you have a maximum nightly budget, let me know and I’ll filter the results accordingly.  \n- Or let me know which of the above options you’d like more information about (e.g., amenities, location)."
+    }
+  ],
+  "verified_recommendations": [
+    {
+      "hotel_id": "GOA-101",
+      "rate_id": "GOA-101-FLEX",
+      "hotel_name": "Palm Grove Stay",
+      "destination": "Goa",
+      "nightly_rate_inr": 4500,
+      "budget_qualified": true,
+      "quote": {
+        "hotel_id": "GOA-101",
+        "rate_id": "GOA-101-FLEX",
+        "hotel_name": "Palm Grove Stay",
+        "currency": "INR",
+        "check_in": "2027-01-12",
+        "check_out": "2027-01-14",
+        "adults": 2,
+        "rooms": 1,
+        "nights": 2,
+        "nightly_rate_inr": 4500,
+        "room_subtotal_inr": 9000,
+        "tax_inr": 1080,
+        "booking_fee_inr": 200,
+        "total_inr": 10280
+      },
+      "quote_error": null,
+      "policy": {
+        "hotel_id": "GOA-101",
+        "rate_id": "GOA-101-FLEX",
+        "check_in": "2027-01-12",
+        "timezone": "Asia/Kolkata",
+        "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+        "policy": "Cancel at or before 2027-01-09T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+      },
+      "policy_error": null
+    },
+    {
+      "hotel_id": "GOA-102",
+      "rate_id": "GOA-102-FLEX",
+      "hotel_name": "Seabreeze Retreat",
+      "destination": "Goa",
+      "nightly_rate_inr": 6200,
+      "budget_qualified": true,
+      "quote": {
+        "hotel_id": "GOA-102",
+        "rate_id": "GOA-102-FLEX",
+        "hotel_name": "Seabreeze Retreat",
+        "currency": "INR",
+        "check_in": "2027-01-12",
+        "check_out": "2027-01-14",
+        "adults": 2,
+        "rooms": 1,
+        "nights": 2,
+        "nightly_rate_inr": 6200,
+        "room_subtotal_inr": 12400,
+        "tax_inr": 1488,
+        "booking_fee_inr": 200,
+        "total_inr": 14088
+      },
+      "quote_error": null,
+      "policy": {
+        "hotel_id": "GOA-102",
+        "rate_id": "GOA-102-FLEX",
+        "check_in": "2027-01-12",
+        "timezone": "Asia/Kolkata",
+        "free_cancellation_deadline": "2027-01-05T18:00:00+05:30",
+        "policy": "Cancel at or before 2027-01-05T18:00:00+05:30 for a full refund of the quoted total. After that deadline, cancellation forfeits the full quoted total."
+      },
+      "policy_error": null
+    }
+  ],
+  "tool_log_path": "artifacts/tool_logs/scenario_02_missing_dates.jsonl",
+  "tool_log_record_count": 5
+}

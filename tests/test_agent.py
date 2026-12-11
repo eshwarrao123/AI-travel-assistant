@@ -699,5 +699,433 @@ class TestTravelAgent(unittest.TestCase):
         self.assertEqual(tool_results[3].data["hotel_id"], "GOA-103")
 
 
+class TestPerHotelVerificationAndProvenance(unittest.TestCase):
+    """Phase 3.3 regression tests enforcing per-(hotel_id, rate_id) verification."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.log_dir = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _build_agent(self, script, config: AgentConfig | None = None):
+        session = SessionState(session_id="test-p33")
+        logger = ToolExecutionLogger(session_id=session.session_id, log_dir=self.log_dir)
+        executor = ToolExecutor(session=session, logger=logger)
+        llm = FakeLLMClient(script=script)
+        agent = TravelAgent(llm_client=llm, session=session, tool_executor=executor, config=config)
+        return agent, session, logger, llm
+
+    def test_1_missing_third_cancellation_policy_cannot_present_verified_or_borrow_policy(
+        self,
+    ) -> None:
+        # Three Goa hotels (no budget cap -> all 3 qualify), 3 quotes, only 2 policies;
+        # LLM attempts to claim all 3 have free cancellation.
+        agent, session, _logger, _llm = self._build_agent(
+            script=[
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="s1",
+                            name="search_availability",
+                            arguments={
+                                "destination": "Goa",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        )
+                    ]
+                ),
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="q1",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="p1",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                        ToolCall(
+                            call_id="q2",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-102",
+                                "rate_id": "GOA-102-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="p2",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-102",
+                                "rate_id": "GOA-102-FLEX",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                        ToolCall(
+                            call_id="q3",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        ),
+                    ]
+                ),
+                AssistantResponse(
+                    text="All three hotels, including Old Quarter Rooms, offer free cancellation until 9 Jan 2027."
+                ),
+            ]
+        )
+
+        result = agent.run_turn("Find hotels in Goa for 2 adults 12-15 Jan 2027.")
+        self.assertEqual([c.hotel_id for c in result.verified_recommendations], ["GOA-101", "GOA-102"])
+        self.assertIsNone(session.candidates[("GOA-103", "GOA-103-SAVER")].policy)
+        self.assertNotIn("All three hotels", result.response_text)
+        self.assertIn("Old Quarter Rooms (Goa) [quoted]", result.response_text)
+        self.assertIn("Cancellation policy: Not retrieved / unavailable", result.response_text)
+
+    def test_1b_bounded_verification_nudge_requests_missing_policy_within_limits(self) -> None:
+        # With request_missing_verification=True, agent requests missing GOA-103 policy once.
+        agent, session, _logger, llm = self._build_agent(
+            config=AgentConfig(request_missing_verification=True, max_tool_rounds=6, max_tool_calls=10),
+            script=[
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="s1",
+                            name="search_availability",
+                            arguments={
+                                "destination": "Goa",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        )
+                    ]
+                ),
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="q1",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="p1",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                        ToolCall(
+                            call_id="q3",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        ),
+                    ]
+                ),
+                AssistantResponse(text="Premature summary skipping GOA-103 policy."),
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="p3",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                            },
+                        )
+                    ]
+                ),
+                lambda _msgs, _schemas: AssistantResponse(text=format_session_summary(session)),
+            ],
+        )
+
+        result = agent.run_turn("Find hotels in Goa 12-15 Jan 2027 for 2 adults.")
+        self.assertEqual([c.hotel_id for c in result.verified_recommendations], ["GOA-101", "GOA-103"])
+        self.assertEqual(result.rounds_used, 5)
+        self.assertFalse(result.hit_execution_limit)
+        self.assertIn("GOA-103", llm.recorded_requests[3]["messages"][-1].content)
+        self.assertIn("Non-refundable", result.response_text)
+
+    def test_2_policy_cross_contamination_blocked_across_hotel_rate_pairs(self) -> None:
+        session = SessionState(session_id="test-cross-contam")
+        session.record_search_result(
+            destination="Goa",
+            check_in="2027-01-12",
+            check_out="2027-01-15",
+            adults=2,
+            raw_results=[
+                {
+                    "hotel_id": "GOA-101",
+                    "rate_id": "GOA-101-FLEX",
+                    "name": "Palm Grove Stay",
+                    "destination": "Goa",
+                    "nightly_rate_inr": 4500,
+                    "max_adults": 2,
+                },
+                {
+                    "hotel_id": "GOA-103",
+                    "rate_id": "GOA-103-SAVER",
+                    "name": "Old Quarter Rooms",
+                    "destination": "Goa",
+                    "nightly_rate_inr": 3800,
+                    "max_adults": 2,
+                },
+            ],
+        )
+        # Store legitimate flexible policy for GOA-101
+        session.record_policy_success(
+            "GOA-101",
+            "GOA-101-FLEX",
+            {
+                "hotel_id": "GOA-101",
+                "rate_id": "GOA-101-FLEX",
+                "check_in": "2027-01-12",
+                "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+            },
+        )
+        # Attempt to attach GOA-101's policy payload onto GOA-103 must be rejected
+        session.record_policy_success(
+            "GOA-103",
+            "GOA-103-SAVER",
+            {
+                "hotel_id": "GOA-101",
+                "rate_id": "GOA-101-FLEX",
+                "check_in": "2027-01-12",
+                "free_cancellation_deadline": "2027-01-09T18:00:00+05:30",
+            },
+        )
+        rec_101 = session.candidates[("GOA-101", "GOA-101-FLEX")]
+        rec_103 = session.candidates[("GOA-103", "GOA-103-SAVER")]
+        self.assertIsNotNone(rec_101.policy)
+        self.assertIsNone(rec_103.policy)
+        self.assertIsNotNone(rec_103.policy_error)
+        self.assertEqual(rec_103.policy_error["code"], "PROVENANCE_ERROR")
+        self.assertEqual(session.get_verified_recommendations(), [])
+
+    def test_3_non_refundable_policy_preserved_in_final_result(self) -> None:
+        agent, session, _logger, _llm = self._build_agent(
+            script=[
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="s1",
+                            name="search_availability",
+                            arguments={
+                                "destination": "Goa",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                                "max_nightly_budget_inr": 4000,
+                            },
+                        )
+                    ]
+                ),
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="q3",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-15",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="p3",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-103",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                    ]
+                ),
+                lambda _msgs, _schemas: AssistantResponse(text=format_session_summary(session)),
+            ]
+        )
+
+        result = agent.run_turn("Find a hotel in Goa 12-15 Jan 2027 for 2 adults under INR 4000.")
+        self.assertEqual([c.hotel_id for c in result.verified_recommendations], ["GOA-103"])
+        rec = result.verified_recommendations[0]
+        assert rec.policy is not None
+        self.assertIsNone(rec.policy["free_cancellation_deadline"])
+        self.assertIn("Non-refundable", result.response_text)
+
+    def test_4_policy_execution_failure_prevents_fabricated_deadline(self) -> None:
+        agent, session, logger, _llm = self._build_agent(
+            script=[
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="s1",
+                            name="search_availability",
+                            arguments={
+                                "destination": "Goa",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                                "max_nightly_budget_inr": 5000,
+                            },
+                        )
+                    ]
+                ),
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="q1",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        ),
+                        ToolCall(
+                            call_id="p1",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                    ]
+                ),
+                # LLM hallucinates a cancellation deadline despite tool failure
+                AssistantResponse(
+                    text="Palm Grove Stay offers free cancellation until 9 January 2027 at 18:00."
+                ),
+            ]
+        )
+
+        with patch.dict(os.environ, {"TRAVEL_MOCK_FAIL_TOOL": "get_cancellation_policy"}):
+            result = agent.run_turn("Check Palm Grove Stay in Goa 12-14 Jan 2027 for 2 adults.")
+
+        self.assertEqual(result.verified_recommendations, [])
+        rec = session.candidates[("GOA-101", "GOA-101-FLEX")]
+        self.assertIsNotNone(rec.quote)
+        self.assertIsNone(rec.policy)
+        self.assertIsNotNone(rec.policy_error)
+        self.assertEqual(rec.policy_error["code"], "UPSTREAM_TIMEOUT")
+        self.assertNotIn("free cancellation until 9 January 2027", result.response_text)
+        self.assertIn("Cancellation policy unavailable (UPSTREAM_TIMEOUT)", result.response_text)
+        self.assertEqual(
+            len([r for r in logger.records if r["tool_name"] == "get_cancellation_policy"]), 2
+        )
+
+    def test_5_exact_hotel_and_rate_id_matching_required_for_policy_and_quote(self) -> None:
+        agent, session, _logger, _llm = self._build_agent(
+            script=[
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="s1",
+                            name="search_availability",
+                            arguments={
+                                "destination": "Goa",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        )
+                    ]
+                ),
+                AssistantResponse(
+                    tool_calls=[
+                        ToolCall(
+                            call_id="q1",
+                            name="calculate_quote",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                                "check_out": "2027-01-14",
+                                "adults": 2,
+                            },
+                        ),
+                        # Mismatched hotel_id / rate_id pair must fail provenance
+                        ToolCall(
+                            call_id="p_mismatch",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-103-SAVER",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                        ToolCall(
+                            call_id="p1",
+                            name="get_cancellation_policy",
+                            arguments={
+                                "hotel_id": "GOA-101",
+                                "rate_id": "GOA-101-FLEX",
+                                "check_in": "2027-01-12",
+                            },
+                        ),
+                    ]
+                ),
+                lambda _msgs, _schemas: AssistantResponse(text=format_session_summary(session)),
+            ]
+        )
+
+        result = agent.run_turn("Goa 12-14 Jan 2027 for 2 adults.")
+        mismatch_res = result.tool_results[2]
+        self.assertFalse(mismatch_res.ok)
+        self.assertEqual(mismatch_res.error_code, "PROVENANCE_ERROR")
+
+        verified = result.verified_recommendations
+        self.assertEqual(len(verified), 1)
+        rec = verified[0]
+        assert rec.quote is not None and rec.policy is not None
+        self.assertEqual((rec.hotel_id, rec.rate_id), ("GOA-101", "GOA-101-FLEX"))
+        self.assertEqual(rec.quote["hotel_id"], rec.policy["hotel_id"])
+        self.assertEqual(rec.quote["rate_id"], rec.policy["rate_id"])
+
+
 if __name__ == "__main__":
     unittest.main()

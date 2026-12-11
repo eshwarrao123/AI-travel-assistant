@@ -204,7 +204,10 @@ def build_live_agent(
         overwrite_log=overwrite_log,
     )
     executor = ToolExecutor(session=session, logger=logger)
-    config = AgentConfig(system_prompt=load_system_prompt())
+    config = AgentConfig(
+        system_prompt=load_system_prompt(),
+        request_missing_verification=True,
+    )
     return TravelAgent(llm_client=client, session=session, tool_executor=executor, config=config)
 
 

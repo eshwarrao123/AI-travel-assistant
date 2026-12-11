@@ -55,6 +55,10 @@ def format_candidate_summary(record: HotelVerificationRecord) -> str:
         lines.append(
             f"  Quote unavailable ({record.quote_error['code']}): {record.quote_error['message']}"
         )
+    elif record.budget_qualified and record.has_policy:
+        lines.append(
+            "  Stay quote: Not retrieved / unavailable (not verified; excluded from verified recommendations)."
+        )
 
     if record.policy is not None:
         lines.append(
@@ -64,6 +68,10 @@ def format_candidate_summary(record: HotelVerificationRecord) -> str:
         lines.append(
             f"  Cancellation policy unavailable ({record.policy_error['code']}): "
             f"{record.policy_error['message']}"
+        )
+    elif record.budget_qualified and record.is_quoted:
+        lines.append(
+            "  Cancellation policy: Not retrieved / unavailable (not verified; excluded from verified recommendations)."
         )
 
     return "\n".join(lines)

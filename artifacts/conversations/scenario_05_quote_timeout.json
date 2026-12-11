@@ -1,0 +1,229 @@
+{
+  "scenario_number": 5,
+  "scenario_slug": "scenario_05_quote_timeout",
+  "scenario_name": "Scenario 5 — Simulated Quote-Tool Timeout",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "session_id": "scenario_05_quote_timeout-20261211T112915Z",
+  "started_at": "2026-12-11T11:29:15.728997+00:00",
+  "completed_at": "2026-12-11T11:29:24.666789+00:00",
+  "elapsed_seconds": 8.938,
+  "outcome": "completed",
+  "error": null,
+  "retained_session_state": {
+    "destination": "Goa",
+    "check_in": "2027-01-12",
+    "check_out": "2027-01-14",
+    "adults": 2,
+    "nightly_budget_inr": 6000
+  },
+  "turns": [
+    {
+      "turn_number": 1,
+      "user_message": "Find a hotel in Goa for two adults from 12-14 January 2027, under INR 6,000 per night. Tell me the total price and whether I can cancel.",
+      "assistant_response": "I was able to locate two single‑room options in Goa that meet your request for 2 adults, a stay from 12 January 2027 to 14 January 2027, and a nightly rate of **≤ ₹6,000** (the nightly budget applies to the room price before taxes and fees):\n\n| Hotel (rate) | Nightly rate (INR) |\n|--------------|-------------------|\n| Palm Grove Stay – GOA‑101‑FLEX | 4,500 |\n| Old Quarter Rooms – GOA‑103‑SAVER | 3,800 |\n\nUnfortunately, when I asked the pricing service for the full stay quote (room subtotal, taxes, booking fee, and total) for both of these hotels, the provider timed out and did not return any numbers. Because I cannot obtain a complete price quote, I also cannot present a verified recommendation that includes the total cost and the cancellation deadline.\n\n**What can be done next?**\n\n* I can try the price‑quote request again in a moment (sometimes a retry succeeds).  \n* If you’re flexible, we could look at different dates, a slightly higher nightly budget, or a different destination, which may return more options and improve the chance of a successful quote.  \n* Alternatively, you can wait and ask me to check again later.\n\nPlease let me know how you’d like to proceed!",
+      "rounds_used": 4,
+      "hit_execution_limit": false,
+      "elapsed_seconds": 8.51,
+      "tool_results": [
+        {
+          "call_id": "fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa",
+          "original_call_id": "fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa",
+          "tool_name": "search_availability",
+          "ok": true,
+          "attempts": 1,
+          "error_code": null,
+          "error_message": null,
+          "data": {
+            "search_id": "search-1",
+            "currency": "INR",
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "adults": 2,
+            "raw_result_count": 3,
+            "nightly_budget_inr": 6000,
+            "over_budget_count": 1,
+            "results": [
+              {
+                "hotel_id": "GOA-101",
+                "rate_id": "GOA-101-FLEX",
+                "name": "Palm Grove Stay",
+                "destination": "Goa",
+                "nightly_rate_inr": 4500,
+                "max_adults": 2
+              },
+              {
+                "hotel_id": "GOA-103",
+                "rate_id": "GOA-103-SAVER",
+                "name": "Old Quarter Rooms",
+                "destination": "Goa",
+                "nightly_rate_inr": 3800,
+                "max_adults": 2
+              }
+            ],
+            "cache_reused": false,
+            "budget_assumption": "Nightly budget refers to the room price per night before taxes and fees."
+          }
+        },
+        {
+          "call_id": "fc_b31becb5-7f33-4f77-8733-a7afb219505e",
+          "original_call_id": "fc_b31becb5-7f33-4f77-8733-a7afb219505e",
+          "tool_name": "calculate_quote",
+          "ok": false,
+          "attempts": 2,
+          "error_code": "UPSTREAM_TIMEOUT",
+          "error_message": "The mock provider timed out. Please try again later.",
+          "data": null
+        },
+        {
+          "call_id": "fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59",
+          "original_call_id": "fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59",
+          "tool_name": "calculate_quote",
+          "ok": false,
+          "attempts": 2,
+          "error_code": "UPSTREAM_TIMEOUT",
+          "error_message": "The mock provider timed out. Please try again later.",
+          "data": null
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Find a hotel in Goa for two adults from 12-14 January 2027, under INR 6,000 per night. Tell me the total price and whether I can cancel."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa",
+          "original_call_id": "fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa",
+          "name": "search_availability",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "destination": "Goa",
+            "max_nightly_budget_inr": 6000
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa\", \"tool_name\": \"search_availability\", \"ok\": true, \"attempts\": 1, \"data\": {\"search_id\": \"search-1\", \"currency\": \"INR\", \"check_in\": \"2027-01-12\", \"check_out\": \"2027-01-14\", \"adults\": 2, \"raw_result_count\": 3, \"nightly_budget_inr\": 6000, \"over_budget_count\": 1, \"results\": [{\"hotel_id\": \"GOA-101\", \"rate_id\": \"GOA-101-FLEX\", \"name\": \"Palm Grove Stay\", \"destination\": \"Goa\", \"nightly_rate_inr\": 4500, \"max_adults\": 2}, {\"hotel_id\": \"GOA-103\", \"rate_id\": \"GOA-103-SAVER\", \"name\": \"Old Quarter Rooms\", \"destination\": \"Goa\", \"nightly_rate_inr\": 3800, \"max_adults\": 2}], \"cache_reused\": false, \"budget_assumption\": \"Nightly budget refers to the room price per night before taxes and fees.\"}, \"original_call_id\": \"fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa\"}",
+      "tool_result": {
+        "call_id": "fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa",
+        "tool_name": "search_availability",
+        "ok": true,
+        "attempts": 1,
+        "data": {
+          "search_id": "search-1",
+          "currency": "INR",
+          "check_in": "2027-01-12",
+          "check_out": "2027-01-14",
+          "adults": 2,
+          "raw_result_count": 3,
+          "nightly_budget_inr": 6000,
+          "over_budget_count": 1,
+          "results": [
+            {
+              "hotel_id": "GOA-101",
+              "rate_id": "GOA-101-FLEX",
+              "name": "Palm Grove Stay",
+              "destination": "Goa",
+              "nightly_rate_inr": 4500,
+              "max_adults": 2
+            },
+            {
+              "hotel_id": "GOA-103",
+              "rate_id": "GOA-103-SAVER",
+              "name": "Old Quarter Rooms",
+              "destination": "Goa",
+              "nightly_rate_inr": 3800,
+              "max_adults": 2
+            }
+          ],
+          "cache_reused": false,
+          "budget_assumption": "Nightly budget refers to the room price per night before taxes and fees."
+        },
+        "original_call_id": "fc_0ce905b1-aea7-49ea-a63b-59b908cc40fa"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_b31becb5-7f33-4f77-8733-a7afb219505e",
+          "original_call_id": "fc_b31becb5-7f33-4f77-8733-a7afb219505e",
+          "name": "calculate_quote",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "hotel_id": "GOA-101",
+            "rate_id": "GOA-101-FLEX"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_b31becb5-7f33-4f77-8733-a7afb219505e\", \"tool_name\": \"calculate_quote\", \"ok\": false, \"attempts\": 2, \"error\": {\"code\": \"UPSTREAM_TIMEOUT\", \"message\": \"The mock provider timed out. Please try again later.\"}, \"original_call_id\": \"fc_b31becb5-7f33-4f77-8733-a7afb219505e\"}",
+      "tool_result": {
+        "call_id": "fc_b31becb5-7f33-4f77-8733-a7afb219505e",
+        "tool_name": "calculate_quote",
+        "ok": false,
+        "attempts": 2,
+        "error": {
+          "code": "UPSTREAM_TIMEOUT",
+          "message": "The mock provider timed out. Please try again later."
+        },
+        "original_call_id": "fc_b31becb5-7f33-4f77-8733-a7afb219505e"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "call_id": "fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59",
+          "original_call_id": "fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59",
+          "name": "calculate_quote",
+          "arguments": {
+            "adults": 2,
+            "check_in": "2027-01-12",
+            "check_out": "2027-01-14",
+            "hotel_id": "GOA-103",
+            "rate_id": "GOA-103-SAVER"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"call_id\": \"fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59\", \"tool_name\": \"calculate_quote\", \"ok\": false, \"attempts\": 2, \"error\": {\"code\": \"UPSTREAM_TIMEOUT\", \"message\": \"The mock provider timed out. Please try again later.\"}, \"original_call_id\": \"fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59\"}",
+      "tool_result": {
+        "call_id": "fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59",
+        "tool_name": "calculate_quote",
+        "ok": false,
+        "attempts": 2,
+        "error": {
+          "code": "UPSTREAM_TIMEOUT",
+          "message": "The mock provider timed out. Please try again later."
+        },
+        "original_call_id": "fc_38059ac3-4d82-48a8-bcca-bbf688ad3f59"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "I was able to locate two single‑room options in Goa that meet your request for 2 adults, a stay from 12 January 2027 to 14 January 2027, and a nightly rate of **≤ ₹6,000** (the nightly budget applies to the room price before taxes and fees):\n\n| Hotel (rate) | Nightly rate (INR) |\n|--------------|-------------------|\n| Palm Grove Stay – GOA‑101‑FLEX | 4,500 |\n| Old Quarter Rooms – GOA‑103‑SAVER | 3,800 |\n\nUnfortunately, when I asked the pricing service for the full stay quote (room subtotal, taxes, booking fee, and total) for both of these hotels, the provider timed out and did not return any numbers. Because I cannot obtain a complete price quote, I also cannot present a verified recommendation that includes the total cost and the cancellation deadline.\n\n**What can be done next?**\n\n* I can try the price‑quote request again in a moment (sometimes a retry succeeds).  \n* If you’re flexible, we could look at different dates, a slightly higher nightly budget, or a different destination, which may return more options and improve the chance of a successful quote.  \n* Alternatively, you can wait and ask me to check again later.\n\nPlease let me know how you’d like to proceed!"
+    }
+  ],
+  "verified_recommendations": [],
+  "tool_log_path": "artifacts/tool_logs/scenario_05_quote_timeout.jsonl",
+  "tool_log_record_count": 5
+}
