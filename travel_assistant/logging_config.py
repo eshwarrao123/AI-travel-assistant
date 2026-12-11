@@ -16,8 +16,8 @@ def _redact_secrets(value: Any) -> Any:
     if isinstance(value, dict):
         sanitized: dict[str, Any] = {}
         for key, item in value.items():
-            key_lower = str(key).lower()
-            if any(tok in key_lower for tok in _SENSITIVE_KEY_TOKENS):
+            key_normalized = str(key).lower().replace("-", "_")
+            if any(tok in key_normalized for tok in _SENSITIVE_KEY_TOKENS):
                 sanitized[key] = "[REDACTED]"
             else:
                 sanitized[key] = _redact_secrets(item)

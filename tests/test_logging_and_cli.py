@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import app
+from travel_assistant.llm_client import AssistantResponse, FakeLLMClient
 from travel_assistant.logging_config import ToolExecutionLogger
 from travel_assistant.session import SessionState
 from travel_assistant.tool_executor import ToolExecutor
@@ -75,12 +79,59 @@ class TestLoggingAndCLI(unittest.TestCase):
             self.assertEqual(lines_b[0]["status"], "error")
             self.assertEqual(lines_b[0]["error"]["code"], "INVALID_ARGUMENTS")
 
-    def test_app_cli_status_and_isolated_demo(self) -> None:
+    def test_app_cli_missing_key_interactive_and_isolated_demo(self) -> None:
         buf = io.StringIO()
-        with redirect_stdout(buf):
-            rc = app.main([])
-        self.assertEqual(rc, 0)
-        self.assertIn("Phase 2", buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            missing_dotenv = Path(tmp_dir) / ".env"
+            with patch.object(app, "DEFAULT_DOTENV_PATH", missing_dotenv), patch.dict(
+                os.environ, {}, clear=True
+            ), redirect_stdout(buf):
+                rc = app.main([])
+            self.assertEqual(rc, 1)
+            self.assertIn("GROQ_API_KEY", buf.getvalue())
+
+            buf_gemini = io.StringIO()
+            with patch.object(app, "DEFAULT_DOTENV_PATH", missing_dotenv), patch.dict(
+                os.environ, {"AI_PROVIDER": "gemini"}, clear=True
+            ), redirect_stdout(buf_gemini):
+                rc_gem = app.main([])
+            self.assertEqual(rc_gem, 1)
+            self.assertIn("GEMINI_API_KEY", buf_gemini.getvalue())
+
+            buf_bad = io.StringIO()
+            with patch.object(app, "DEFAULT_DOTENV_PATH", missing_dotenv), patch.dict(
+                os.environ, {"AI_PROVIDER": "invalid-provider"}, clear=True
+            ), redirect_stdout(buf_bad):
+                rc_bad = app.main([])
+            self.assertEqual(rc_bad, 1)
+            self.assertIn("UNSUPPORTED_PROVIDER", buf_bad.getvalue())
+
+        # Interactive CLI loop with mocked LLM handles turns, empty input, and EOF/exit cleanly
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            fake = FakeLLMClient(
+                script=[AssistantResponse(text="Hello from assistant.")]
+            )
+            agent = app.build_live_agent(llm_client=fake, log_dir=Path(tmp_dir))
+            prompts = iter(["", "Find a hotel in Goa", "exit"])
+            cli_out = io.StringIO()
+            rc_cli = app.run_interactive_cli(
+                agent,
+                input_fn=lambda _p: next(prompts),
+                output_fn=lambda line: cli_out.write(line + "\n"),
+            )
+            self.assertEqual(rc_cli, 0)
+            self.assertIn("Hello from assistant.", cli_out.getvalue())
+            self.assertIn("Session ended.", cli_out.getvalue())
+
+            # Ctrl+C / EOF exits gracefully
+            eof_out = io.StringIO()
+            rc_eof = app.run_interactive_cli(
+                agent,
+                input_fn=lambda _p: (_ for _ in ()).throw(EOFError()),
+                output_fn=lambda line: eof_out.write(line + "\n"),
+            )
+            self.assertEqual(rc_eof, 0)
+            self.assertIn("Session ended.", eof_out.getvalue())
 
         with tempfile.TemporaryDirectory() as tmp_dir:
             agent = app.build_phase1_demo_agent(log_dir=Path(tmp_dir))

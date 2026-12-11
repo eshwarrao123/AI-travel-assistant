@@ -3,19 +3,35 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from pathlib import Path
 
 from travel_assistant.llm_client import ChatMessage, LLMClient, ToolCall, ToolResult
 from travel_assistant.session import HotelVerificationRecord, SessionState
 from travel_assistant.tool_executor import ToolExecutor
 from travel_assistant.tool_schemas import get_tool_schemas
 
-DEFAULT_SYSTEM_PROMPT = (
+DEFAULT_PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "system_prompt.md"
+
+_FALLBACK_SYSTEM_PROMPT = (
     "You are an AI travel assistant helping customers find hotels, price quotes, "
     "and cancellation policies using only the provided tools. Never invent prices, "
     "availability, or cancellation rules. Ask focused follow-up questions when "
     "destination, check-in/check-out dates, or adult guest count are missing."
 )
+
+
+def load_system_prompt(prompt_path: Path | None = None) -> str:
+    """Load the runtime system prompt from prompts/system_prompt.md."""
+    path = prompt_path or DEFAULT_PROMPT_PATH
+    if path.is_file():
+        text = path.read_text(encoding="utf-8").strip()
+        if text:
+            return text
+    return _FALLBACK_SYSTEM_PROMPT
+
+
+DEFAULT_SYSTEM_PROMPT = load_system_prompt()
 
 
 @dataclass(frozen=True)
@@ -24,7 +40,7 @@ class AgentConfig:
 
     max_tool_rounds: int = 8
     max_tool_calls: int = 12
-    system_prompt: str = DEFAULT_SYSTEM_PROMPT
+    system_prompt: str = field(default_factory=load_system_prompt)
 
     def __post_init__(self) -> None:
         if self.max_tool_rounds < 1:
@@ -87,6 +103,7 @@ class TravelAgent:
                 messages=list(self.session.messages),
                 tool_schemas=get_tool_schemas(),
                 system_prompt=self.config.system_prompt,
+                session_id=self.session.session_id,
             )
 
             if not assistant_response.has_tool_calls:

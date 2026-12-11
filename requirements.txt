@@ -1,0 +1,5 @@
+# Primary Groq runtime SDK (tested on 1.7.0, Python 3.12.10)
+groq==1.7.0
+# Optional Gemini runtime SDK (minimum google-genai>=2.34.0 for Interactions API; tested on 3.9.0)
+google-genai==3.9.0
+python-dotenv>=1.0.0,<2.0.0

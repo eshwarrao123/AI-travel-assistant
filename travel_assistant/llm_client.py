@@ -82,6 +82,28 @@ class AssistantResponse:
         return bool(self.tool_calls)
 
 
+class ProviderError(Exception):
+    """Base safe exception for LLM provider failures (never exposes API keys or stack traces)."""
+
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        retryable: bool = False,
+        status_code: int | None = None,
+    ) -> None:
+        self.code = code
+        self.message = message
+        self.retryable = retryable
+        self.status_code = status_code
+        super().__init__(message)
+
+
+class ProviderConfigurationError(ProviderError):
+    """Raised when provider selection, API keys, or SDK configuration is missing or invalid."""
+
+
 class LLMClient(ABC):
     """Abstract interface isolating the core agent from any specific LLM provider."""
 
@@ -91,6 +113,7 @@ class LLMClient(ABC):
         messages: list[ChatMessage],
         tool_schemas: list[dict[str, Any]],
         system_prompt: str = "",
+        session_id: str | None = None,
     ) -> AssistantResponse:
         """Generate an assistant response or tool-call requests for the conversation."""
 
@@ -111,12 +134,14 @@ class FakeLLMClient(LLMClient):
         messages: list[ChatMessage],
         tool_schemas: list[dict[str, Any]],
         system_prompt: str = "",
+        session_id: str | None = None,
     ) -> AssistantResponse:
         self.recorded_requests.append(
             {
                 "messages": deepcopy(messages),
                 "tool_schemas": deepcopy(tool_schemas),
                 "system_prompt": system_prompt,
+                "session_id": session_id,
             }
         )
         if self._cursor >= len(self._script):
