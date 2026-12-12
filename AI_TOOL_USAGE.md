@@ -6,7 +6,7 @@ This document discloses the AI coding assistants and external technical referenc
 
 - **ChatGPT**: Used for initial architecture planning, requirements analysis (`PRD.md`, `TRD.md`), prompt design (`prompts/system_prompt.md`), and technical review of edge cases.
 - **Cline / Nemotron**: Used for implementation and unit-testing assistance across the core Python agent engine, validation, session provenance, and Phase 1 test suite.
-- **Antigravity / Gemini**: Used for independent engineering reviews, Phase 2A Gemini Interactions API integration & connection diagnosis, Phase 2B Groq adapter integration (`GroqChatClient` with `openai/gpt-oss-120b`), and Phase 3 live scenario execution and submission verification.
+- **Antigravity **: Used for independent engineering reviews, Phase 2A Gemini Interactions API integration & connection diagnosis, Phase 2B Groq adapter integration (`GroqChatClient` with `openai/gpt-oss-120b`), and Phase 3 live scenario execution and submission verification.
 
 *(Note: Any temporary utility scripts used during local documentation setup are ordinary developer utilities, not AI coding tools.)*
 
