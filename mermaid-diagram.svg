@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1686.4392083333328 1730.424" width="1686.4392083333328" height="1730.424" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="U" data-to="CLI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="608.6203749999997,76.9 608.6203749999999,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CLI" data-to="CFG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="545.7071249999998,161.8 545.7071249999998,173.8 252.71337499999981,173.8 252.71337499999981,185.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CFG" data-to="GROQ" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="AI_PROVIDER=groq (default)" points="201.13820833333307,222.70000000000002 201.13820833333307,258.70000000000005 152.48849999999993,258.70000000000005 152.48849999999993,339" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CFG" data-to="GEM" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="AI_PROVIDER=gemini (optional)" points="304.28854166666645,222.70000000000002 304.28854166666645,951.2239999999996 435.8464999999999,951.2239999999996 435.8464999999999,1031.5239999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CLI" data-to="FAKE" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="--demo flag" points="608.6203749999999,161.8 608.6203749999999,577.769 650.0744999999998,577.769 650.0745,658.069" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CLI" data-to="AGENT" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="671.5336249999998,161.8 671.5336249999998,173.80000000000013 951.7309999999998,173.80000000000013 951.7309999999998,185.80000000000013" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AGENT" data-to="PRE" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="951.7309999999998,222.70000000000013 951.7309999999998,270.7000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PRE" data-to="OUTERR" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Unambiguous invalid date" points="896.4028333333331,547.3408333333335 896.4028333333331,662.669 872.910333333333,662.669 872.910333333333,730.9689999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PRE" data-to="LLM" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Valid or no explicit range" points="1007.0591666666664,547.3408333333333 1007.0591666666664,638.669 1106.0926666666662,638.669 1106.0926666666662,706.9689999999999 1181.6336666666664,706.9689999999999 1181.6336666666664,730.9689999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="LLM" data-to="NORM" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="AssistantResponse(tool_calls)" points="1151.153083333333,767.8689999999999 1151.153083333333,791.8689999999999 718.7837083333332,791.8689999999999 718.7837083333332,1116.4239999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NORM" data-to="EXEC" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="718.7837083333332,1153.3239999999996 718.7837083333332,1201.3239999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="EXEC" data-to="VAL" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="718.7837083333332,1238.2239999999997 718.7837083333332,1286.2239999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="VAL" data-to="CACHE" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="search_availability cache hit?" points="656.3405416666665,1323.1239999999998 656.3405416666665,1512.3239999999998 561.5437083333331,1512.3239999999998 561.5437083333331,1580.6239999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="VAL" data-to="PROV" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="quote / policy?" points="781.2268749999998,1323.1239999999998 781.2268749999998,1359.1239999999998 876.0237083333332,1359.1239999999998 876.0237083333332,1439.4239999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PROV" data-to="MOCK" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Pass" points="918.8303749999999,1476.3239999999998 918.8303749999999,1512.3239999999998 1008.5258749999999,1512.3239999999998 1008.5258749999999,1556.6239999999998 1339.5770416666664,1556.6239999999998 1339.5770416666664,1580.6239999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PROV" data-to="TRERR" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Fail" points="833.2170416666665,1476.3239999999998 833.2170416666665,1580.6239999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MOCK" data-to="LOG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1415.728708333333,1617.524 1415.728708333333,1635.524 1258.0684166666663,1635.524 1258.0684166666663,1653.524" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CACHE" data-to="LOG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="561.5437083333331,1617.524 561.5437083333331,1635.524 1258.0684166666663,1635.524 1258.0684166666663,1653.524" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MOCK" data-to="SESS" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1491.8803749999997,1580.6239999999998 1491.8803749999997,1556.6239999999998 1638.4392083333328,1556.6239999999998 1638.4392083333328,860.1689999999999 1475.766958333333,860.1689999999999 1475.766958333333,517.769" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SESS" data-to="TR" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1331.3676249999996,517.769 1331.3676249999996,553.769 1303.5559999999996,553.769 1303.5559999999996,565.769" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="TR" data-to="LLM" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Next round in loop" points="1303.5559999999996,602.669 1303.5559999999996,730.9689999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="LLM" data-to="VER" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="AssistantResponse(text, no tool_calls)" points="1242.5948333333329,767.8689999999999 1242.5948333333329,791.8689999999999 1201.140708333333,791.8689999999999 1201.140708333333,860.1689999999999 1227.3065416666664,860.1689999999999 1227.3065416666664,933.1781666666664" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="VER" data-to="LLM" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Incomplete &amp; nudge allowed" points="1349.3248749999996,933.1781666666666 1349.3248749999996,860.1689999999999 1375.490708333333,860.1689999999999 1375.490708333333,791.8689999999999 1334.036583333333,791.8689999999999 1334.036583333333,767.8689999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="VER" data-to="FALLBACK" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Still incomplete or failed" points="1227.3065416666664,1177.2148333333332 1227.3065416666664,1274.2239999999997 1107.734208333333,1274.2239999999997 1107.734208333333,1354.5239999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="VER" data-to="FINAL" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="All complete / none" points="1349.3248749999996,1177.214833333333 1349.3248749999996,1403.4239999999998 1468.8972083333329,1403.4239999999998 1468.8972083333329,1483.7239999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="CFG" data-to="GROQ" data-label="AI_PROVIDER=groq (default)">
+  <rect x="75.98849999999993" y="265.70000000000005" width="152.488" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="152.23249999999993" y="280.85" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">AI_PROVIDER=groq (default)</text>
+</g>
+<g class="edge-label" data-from="CFG" data-to="GEM" data-label="AI_PROVIDER=gemini (optional)">
+  <rect x="352.8464999999999" y="958.2239999999996" width="165.55599999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="435.6244999999999" y="973.3739999999996" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">AI_PROVIDER=gemini (optional)</text>
+</g>
+<g class="edge-label" data-from="CLI" data-to="FAKE" data-label="--demo flag">
+  <rect x="616.5744999999998" y="584.769" width="66.952" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="650.0504999999998" y="599.919" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">--demo flag</text>
+</g>
+<g class="edge-label" data-from="PRE" data-to="OUTERR" data-label="Unambiguous invalid date">
+  <rect x="804.410333333333" y="669.669" width="136.45000000000005" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="872.635333333333" y="684.819" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Unambiguous invalid date</text>
+</g>
+<g class="edge-label" data-from="PRE" data-to="LLM" data-label="Valid or no explicit range">
+  <rect x="1039.5926666666662" y="645.669" width="132.88600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1106.0356666666662" y="660.819" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Valid or no explicit range</text>
+</g>
+<g class="edge-label" data-from="LLM" data-to="NORM" data-label="AssistantResponse(tool_calls)">
+  <rect x="637.7837083333332" y="1043.1239999999996" width="161.39799999999997" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="718.4827083333331" y="1058.2739999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">AssistantResponse(tool_calls)</text>
+</g>
+<g class="edge-label" data-from="VAL" data-to="CACHE" data-label="search_availability cache hit?">
+  <rect x="482.54370833333314" y="1519.3239999999998" width="157.83400000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="561.4607083333332" y="1534.474" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">search_availability cache hit?</text>
+</g>
+<g class="edge-label" data-from="VAL" data-to="PROV" data-label="quote / policy?">
+  <rect x="833.5237083333332" y="1366.1239999999998" width="84.77200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="875.9097083333331" y="1381.274" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">quote / policy?</text>
+</g>
+<g class="edge-label" data-from="PROV" data-to="MOCK" data-label="Pass">
+  <rect x="987.0258749999999" y="1519.3239999999998" width="42.598" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1008.3248749999999" y="1534.474" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Pass</text>
+</g>
+<g class="edge-label" data-from="PROV" data-to="TRERR" data-label="Fail">
+  <rect x="815.2170416666665" y="1519.3239999999998" width="35.47" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="832.9520416666666" y="1534.474" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Fail</text>
+</g>
+<g class="edge-label" data-from="TR" data-to="LLM" data-label="Next round in loop">
+  <rect x="1252.5559999999996" y="645.669" width="101.40400000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1303.2579999999996" y="660.819" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Next round in loop</text>
+</g>
+<g class="edge-label" data-from="LLM" data-to="VER" data-label="AssistantResponse(text, no tool_calls)">
+  <rect x="1103.140708333333" y="798.8689999999999" width="195.85" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1201.0657083333329" y="814.0189999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">AssistantResponse(text, no tool_calls)</text>
+</g>
+<g class="edge-label" data-from="VER" data-to="LLM" data-label="Incomplete &amp; nudge allowed">
+  <rect x="1302.990708333333" y="798.8689999999999" width="144.17200000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1375.076708333333" y="814.0189999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Incomplete &amp; nudge allowed</text>
+</g>
+<g class="edge-label" data-from="VER" data-to="FALLBACK" data-label="Still incomplete or failed">
+  <rect x="1044.734208333333" y="1281.2239999999997" width="125.16400000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1107.3162083333332" y="1296.3739999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Still incomplete or failed</text>
+</g>
+<g class="edge-label" data-from="VER" data-to="FINAL" data-label="All complete / none">
+  <rect x="1416.8972083333329" y="1410.4239999999998" width="103.18600000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1468.490208333333" y="1425.5739999999998" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">All complete / none</text>
+</g>
+<g class="node" data-id="U" data-label="User Input (CLI)" data-shape="rectangle">
+  <rect x="542.4443749999998" y="40" width="132.35199999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="608.6203749999997" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">User Input (CLI)</text>
+</g>
+<g class="node" data-id="CLI" data-label="app.py: main() &amp; run_interactive_cli()" data-shape="rectangle">
+  <rect x="482.79387499999984" y="124.9" width="251.65299999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="608.6203749999999" y="143.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">app.py: main() &amp; run_interactive_cli()</text>
+</g>
+<g class="node" data-id="CFG" data-label="app.py: load_local_env() &amp; resolve_provider()" data-shape="rectangle">
+  <rect x="97.9878749999998" y="185.8" width="309.45099999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="252.7133749999998" y="204.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">app.py: load_local_env() &amp; resolve_provider()</text>
+</g>
+<g class="node" data-id="GROQ" data-label="GroqChatClient (groq_client.py)" data-shape="rectangle">
+  <rect x="40" y="339" width="224.97699999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="152.4885" y="357.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">GroqChatClient (groq_client.py)</text>
+</g>
+<g class="node" data-id="GEM" data-label="GeminiInteractionsClient (gemini_client.py)" data-shape="rectangle">
+  <rect x="292.97699999999986" y="1031.5239999999997" width="285.7389999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="435.8464999999998" y="1049.9739999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">GeminiInteractionsClient (gemini_client.py)</text>
+</g>
+<g class="node" data-id="FAKE" data-label="FakeLLMClient (llm_client.py)" data-shape="rectangle">
+  <rect x="542.4024999999999" y="658.069" width="215.34399999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="650.0745" y="676.519" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FakeLLMClient (llm_client.py)</text>
+</g>
+<g class="node" data-id="AGENT" data-label="TravelAgent.run_turn() (agent.py)" data-shape="rectangle">
+  <rect x="832.5734999999997" y="185.80000000000013" width="238.31499999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="951.7309999999998" y="204.2500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">TravelAgent.run_turn() (agent.py)</text>
+</g>
+<g class="node" data-id="PRE" data-label="prevalidate_stay_date_range() (validation.py)" data-shape="diamond">
+  <polygon points="951.7309999999997,270.70000000000016 1117.7154999999996,436.68450000000007 951.7309999999997,602.669 785.7464999999997,436.68450000000007" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="951.7309999999997" y="436.68450000000007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">prevalidate_stay_date_range() (validation.py)</text>
+</g>
+<g class="node" data-id="OUTERR" data-label="Immediate Python Error Reply (0 LLM/tool calls)" data-shape="rectangle">
+  <rect x="714.1093333333331" y="730.9689999999999" width="317.6019999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="872.910333333333" y="749.419" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Immediate Python Error Reply (0 LLM/tool calls)</text>
+</g>
+<g class="node" data-id="LLM" data-label="LLMClient.generate() [External HTTPS API in live mode]" data-shape="rectangle">
+  <rect x="1059.711333333333" y="730.9689999999999" width="365.7669999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1242.5948333333329" y="749.419" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">LLMClient.generate() [External HTTPS API in live mode]</text>
+</g>
+<g class="node" data-id="NORM" data-label="Normalize call_id + record in SessionState.messages" data-shape="rectangle">
+  <rect x="542.5692083333332" y="1116.4239999999995" width="352.429" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="718.7837083333332" y="1134.8739999999996" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Normalize call_id + record in SessionState.messages</text>
+</g>
+<g class="node" data-id="EXEC" data-label="ToolExecutor.execute() (tool_executor.py)" data-shape="rectangle">
+  <rect x="573.6912083333332" y="1201.3239999999996" width="290.18499999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="718.7837083333332" y="1219.7739999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ToolExecutor.execute() (tool_executor.py)</text>
+</g>
+<g class="node" data-id="VAL" data-label="validate_tool_arguments() + strip max_nightly_budget_inr" data-shape="rectangle">
+  <rect x="531.4542083333332" y="1286.2239999999997" width="374.65899999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="718.7837083333332" y="1304.6739999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">validate_tool_arguments() + strip max_nightly_budget_inr</text>
+</g>
+<g class="node" data-id="CACHE" data-label="Reuse active SearchRecord + update_budget()" data-shape="rectangle">
+  <rect x="403.4837083333332" y="1580.6239999999998" width="316.11999999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="561.5437083333331" y="1599.0739999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Reuse active SearchRecord + update_budget()</text>
+</g>
+<g class="node" data-id="PROV" data-label="SessionState.validate_provenance()" data-shape="rectangle">
+  <rect x="747.6037083333332" y="1439.4239999999998" width="256.84000000000003" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="876.0237083333332" y="1457.8739999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">SessionState.validate_provenance()</text>
+</g>
+<g class="node" data-id="MOCK" data-label="mock_tools.py -&gt; hotels.json (max 2 attempts on UPSTREAM_TIMEOUT)" data-shape="rectangle">
+  <rect x="1187.273708333333" y="1580.6239999999998" width="456.9100000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1415.728708333333" y="1599.0739999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">mock_tools.py -&gt; hotels.json (max 2 attempts on UPSTREAM_TIMEOUT)</text>
+</g>
+<g class="node" data-id="TRERR" data-label="ToolResult(ok=False)" data-shape="rectangle">
+  <rect x="748.5160416666665" y="1580.6239999999998" width="169.402" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="833.2170416666665" y="1599.0739999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ToolResult(ok=False)</text>
+</g>
+<g class="node" data-id="LOG" data-label="ToolExecutionLogger -&gt; artifacts/tool_logs/*.jsonl" data-shape="rectangle">
+  <rect x="1090.7459166666663" y="1653.524" width="334.6449999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1258.0684166666663" y="1671.974" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ToolExecutionLogger -&gt; artifacts/tool_logs/*.jsonl</text>
+</g>
+<g class="node" data-id="SESS" data-label="Update SessionState (SearchRecord / Quote / Policy / Budget Filter)" data-shape="rectangle">
+  <rect x="1186.9682916666663" y="480.869" width="433.1979999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1403.5672916666663" y="499.319" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Update SessionState (SearchRecord / Quote / Policy / Budget Filter)</text>
+</g>
+<g class="node" data-id="TR" data-label="ToolResult -&gt; ChatMessage(role='tool')" data-shape="rectangle">
+  <rect x="1169.2079999999996" y="565.769" width="268.6959999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1303.5559999999996" y="584.219" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ToolResult -&gt; ChatMessage(role=&#39;tool&#39;)</text>
+</g>
+<g class="node" data-id="VER" data-label="Incomplete or policy-failed candidates? (session.py)" data-shape="diamond">
+  <polygon points="1288.3157083333329,872.1689999999999 1471.3432083333328,1055.1964999999998 1288.3157083333329,1238.2239999999997 1105.288208333333,1055.1964999999998" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1288.3157083333329" y="1055.1964999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Incomplete or policy-failed candidates? (session.py)</text>
+</g>
+<g class="node" data-id="FALLBACK" data-label="output.format_session_summary() grounded fallback" data-shape="rectangle">
+  <rect x="934.1132083333331" y="1354.5239999999997" width="347.2419999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1107.734208333333" y="1372.9739999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">output.format_session_summary() grounded fallback</text>
+</g>
+<g class="node" data-id="FINAL" data-label="Final Assistant Reply + SessionState.messages" data-shape="rectangle">
+  <rect x="1309.355208333333" y="1483.7239999999997" width="319.0839999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1468.8972083333329" y="1502.1739999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Final Assistant Reply + SessionState.messages</text>
+</g>
+</svg>
