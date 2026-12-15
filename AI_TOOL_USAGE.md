@@ -19,4 +19,4 @@ This document discloses the AI coding assistants and external technical referenc
 - **Google Gemini Developer API Documentation** (for the optional `GeminiInteractionsClient` alternative):
   - Interactions API & API Versions: `https://aistudio.google.com/docs/interactions-overview.md`, `https://aistudio.google.com/docs/api-versions.md`
 - **Supplied Assignment Pack**:
-  - `ASSIGNMENT.txt`, `START_HERE.txt`, `mock_tools.py`, `hotels.json`, and `example_usage.py` (all unmodified).
+  - `ASSIGNMENT.txt`, `START_HERE.txt`, `mock_tools.py`, `hotels.json`, and `example_usage.py`.
