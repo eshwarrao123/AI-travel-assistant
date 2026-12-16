@@ -20,8 +20,6 @@ app.py (CLI + .env loader + provider selection)
               └── ToolExecutionLogger (logging_config.py -> artifacts/tool_logs/*.jsonl)
 ```
 
-For deeper documentation, see [ARCHITECTURE.md](ARCHITECTURE.md), [TRD.md](TRD.md), [TOOL_FLOW.md](TOOL_FLOW.md), and [DECISIONS.md](DECISIONS.md).
-
 ## Project Structure
 
 - `app.py` — Interactive CLI entry point (`AI_PROVIDER=groq` default, `AI_PROVIDER=gemini` optional, `--demo` offline mode)
