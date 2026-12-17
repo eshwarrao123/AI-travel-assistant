@@ -46,6 +46,10 @@ flowchart TD
     verified --> output
 ```
 
+> Rendered SVG export: [mermaid-diagram.svg](mermaid-diagram.svg)
+>
+> ![AI Travel Assistant Architecture Diagram](mermaid-diagram.svg)
+
 ## Error Handling & Retry Flow
 
 ```text
