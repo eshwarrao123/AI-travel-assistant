@@ -27,7 +27,7 @@ app.py (CLI + .env loader + provider selection)
 - `prompts/system_prompt.md` — Single runtime system prompt loaded by `AgentConfig` and `app.py`
 - `travel_assistant/` — Core package (`agent.py`, `llm_client.py`, `groq_client.py`, `gemini_client.py`, `tool_schemas.py`, `tool_executor.py`, `validation.py`, `session.py`, `output.py`, `logging_config.py`)
 - `mock_tools.py`, `hotels.json`, `example_usage.py` — Supplied fictional hotel tools and fixture dataset (unmodified)
-- `tests/` — Standard-library `unittest` suite (73 offline tests using mocked SDK responses)
+- `tests/` — Standard-library `unittest` suite (79 offline tests using mocked SDK responses)
 - `artifacts/conversations/` & `artifacts/tool_logs/` — Saved live scenario transcripts (`.json`) and structured tool execution logs (`.jsonl`)
 
 ## Setup (Python 3.11+ / Tested on 3.12.10)
@@ -79,7 +79,7 @@ Live interactive mode selects the provider via `AI_PROVIDER` (defaults to `groq`
   ```bash
   python example_usage.py
   ```
-- **Automated offline unit & integration tests** (73 tests, no API key or network required):
+- **Automated offline unit & integration tests** (79 tests, no API key or network required):
   ```bash
   python -m unittest discover -s tests -v
   ```
